@@ -1,0 +1,323 @@
+{
+ "app": "landim-informatica",
+ "tipo": "catalogo-boardviews",
+ "geradoEm": "2026-12-24",
+ "aviso": "Somente fontes oficiais/públicas verificáveis. Boardview/esquema completo de fabricantes comuns geralmente não é publicado; não use dumps piratas/duvidosos.",
+ "boardviews": [
+  {
+   "category": "Notebook",
+   "brand": "OpenBoardView",
+   "model": "Visualizador de boardview (.brd)",
+   "motherboard": "",
+   "version": "",
+   "sourceUrl": "https://github.com/OpenBoardView/OpenBoardView",
+   "notes": "Visualizador open source oficial para abrir arquivos .brd/boardview obtidos legitimamente."
+  },
+  {
+   "category": "Notebook",
+   "brand": "Repair Wiki",
+   "model": "Boardview software (guia)",
+   "motherboard": "",
+   "version": "",
+   "sourceUrl": "https://wiki.thirdparty.repair/explainers/boardview-software/",
+   "notes": "Guia público sobre softwares e formatos de boardview."
+  },
+  {
+   "category": "Notebook",
+   "brand": "Dell",
+   "model": "Latitude 3400",
+   "motherboard": "",
+   "version": "",
+   "sourceUrl": "https://www.dell.com/support/manuals/en-us/latitude-14-3400-laptop/latitude_3400_sm/maintenance?guid=guid-e6788769-37bf-4373-8469-dee1669c8cda&lang=en-us",
+   "notes": "Manual/fonte oficial ou pública verificável. Fabricantes geralmente não publicam boardview/esquema completo; use para desmontagem, identificação e diagnóstico, e anexe seu .brd/.bv obtido legitimamente ao registro."
+  },
+  {
+   "category": "Notebook",
+   "brand": "Dell",
+   "model": "XPS 15 9520",
+   "motherboard": "",
+   "version": "",
+   "sourceUrl": "https://www.dell.com/support/manuals/en-ca/xps-15-9520-laptop/xps-15-9520-service-manual/supportassist-diagnostics?guid=guid-47e6dac8-8cc0-4866-9896-4bdce786b64a&lang=en-us",
+   "notes": "Manual/fonte oficial ou pública verificável. Fabricantes geralmente não publicam boardview/esquema completo; use para desmontagem, identificação e diagnóstico, e anexe seu .brd/.bv obtido legitimamente ao registro."
+  },
+  {
+   "category": "Notebook",
+   "brand": "Dell",
+   "model": "Latitude 7300",
+   "motherboard": "",
+   "version": "",
+   "sourceUrl": "https://www.dell.com/support/manuals/en-ca/latitude-13-7300-laptop/lat7300_service_manual/before-working-inside-your-computer?guid=guid-cef5001c-74ca-41ca-8c75-25e2a80e8909",
+   "notes": "Manual/fonte oficial ou pública verificável. Fabricantes geralmente não publicam boardview/esquema completo; use para desmontagem, identificação e diagnóstico, e anexe seu .brd/.bv obtido legitimamente ao registro."
+  },
+  {
+   "category": "Notebook",
+   "brand": "Dell",
+   "model": "Precision 5570",
+   "motherboard": "",
+   "version": "",
+   "sourceUrl": "https://www.dell.com/support/manuals/ru-uz/precision-15-5570-laptop/precision-5570-service-manual/recovering-the-operating-system?guid=guid-2492ff0c-5409-4e99-9c6a-f40516f1a256&lang=en-us",
+   "notes": "Manual/fonte oficial ou pública verificável. Fabricantes geralmente não publicam boardview/esquema completo; use para desmontagem, identificação e diagnóstico, e anexe seu .brd/.bv obtido legitimamente ao registro."
+  },
+  {
+   "category": "Notebook",
+   "brand": "Lenovo",
+   "model": "ThinkPad X220 / X220i",
+   "motherboard": "",
+   "version": "",
+   "sourceUrl": "https://download.lenovo.com/pccbbs/mobiles_pdf/0a60739_04.pdf",
+   "notes": "Manual/fonte oficial ou pública verificável. Fabricantes geralmente não publicam boardview/esquema completo; use para desmontagem, identificação e diagnóstico, e anexe seu .brd/.bv obtido legitimamente ao registro."
+  },
+  {
+   "category": "Notebook",
+   "brand": "Lenovo",
+   "model": "ThinkPad T430u",
+   "motherboard": "",
+   "version": "",
+   "sourceUrl": "https://download.lenovo.com/pccbbs/mobiles_pdf/t430u_hmm_en_0b48901_02.pdf",
+   "notes": "Manual/fonte oficial ou pública verificável. Fabricantes geralmente não publicam boardview/esquema completo; use para desmontagem, identificação e diagnóstico, e anexe seu .brd/.bv obtido legitimamente ao registro."
+  },
+  {
+   "category": "Notebook",
+   "brand": "HP",
+   "model": "ENVY 17 / ENVY 17m",
+   "motherboard": "",
+   "version": "",
+   "sourceUrl": "http://h10032.www1.hp.com/ctg/Manual/c06598442.pdf",
+   "notes": "Manual/fonte oficial ou pública verificável. Fabricantes geralmente não publicam boardview/esquema completo; use para desmontagem, identificação e diagnóstico, e anexe seu .brd/.bv obtido legitimamente ao registro."
+  },
+  {
+   "category": "Notebook",
+   "brand": "HP",
+   "model": "HP 14 Laptop PC (AMD) 14-bw0xx",
+   "motherboard": "",
+   "version": "",
+   "sourceUrl": "http://h10032.www1.hp.com/ctg/Manual/c05485590.pdf",
+   "notes": "Manual/fonte oficial ou pública verificável. Fabricantes geralmente não publicam boardview/esquema completo; use para desmontagem, identificação e diagnóstico, e anexe seu .brd/.bv obtido legitimamente ao registro."
+  },
+  {
+   "category": "Notebook",
+   "brand": "ASUS",
+   "model": "Índice de Service Manuals",
+   "motherboard": "",
+   "version": "",
+   "sourceUrl": "https://www.asus.com/us/support/article/1294/",
+   "notes": "Manual/fonte oficial ou pública verificável. Fabricantes geralmente não publicam boardview/esquema completo; use para desmontagem, identificação e diagnóstico, e anexe seu .brd/.bv obtido legitimamente ao registro."
+  },
+  {
+   "category": "Notebook",
+   "brand": "ASUS",
+   "model": "B6602FC2",
+   "motherboard": "",
+   "version": "",
+   "sourceUrl": "https://dlcdnets.asus.com/pub/ASUS/Commercial_NB/B6602FC2/E20391_B6602FC2_SM_WEB.pdf",
+   "notes": "Manual/fonte oficial ou pública verificável. Fabricantes geralmente não publicam boardview/esquema completo; use para desmontagem, identificação e diagnóstico, e anexe seu .brd/.bv obtido legitimamente ao registro."
+  },
+  {
+   "category": "Notebook",
+   "brand": "Framework",
+   "model": "Framework Laptop 13",
+   "motherboard": "",
+   "version": "",
+   "sourceUrl": "https://raw.githubusercontent.com/FrameworkComputer/Framework-Laptop-13/main/Mainboard/README.md",
+   "notes": "Manual/fonte oficial ou pública verificável. Fabricantes geralmente não publicam boardview/esquema completo; use para desmontagem, identificação e diagnóstico, e anexe seu .brd/.bv obtido legitimamente ao registro."
+  },
+  {
+   "category": "Notebook",
+   "brand": "Framework",
+   "model": "Framework Laptop 16",
+   "motherboard": "",
+   "version": "",
+   "sourceUrl": "https://github.com/FrameworkComputer/Framework-Laptop-16",
+   "notes": "Manual/fonte oficial ou pública verificável. Fabricantes geralmente não publicam boardview/esquema completo; use para desmontagem, identificação e diagnóstico, e anexe seu .brd/.bv obtido legitimamente ao registro."
+  },
+  {
+   "category": "Notebook",
+   "brand": "PINE64",
+   "model": "Pinebook Pro",
+   "motherboard": "",
+   "version": "",
+   "sourceUrl": "https://wiki.pine64.org/index.php?title=Pinebook_Pro&oldid=4275",
+   "notes": "Manual/fonte oficial ou pública verificável. Fabricantes geralmente não publicam boardview/esquema completo; use para desmontagem, identificação e diagnóstico, e anexe seu .brd/.bv obtido legitimamente ao registro."
+  },
+  {
+   "category": "Notebook",
+   "brand": "MNT Research",
+   "model": "MNT Reform",
+   "motherboard": "",
+   "version": "",
+   "sourceUrl": "https://mntre.com/documentation/reform-handbook/hardware.html",
+   "notes": "Manual/fonte oficial ou pública verificável. Fabricantes geralmente não publicam boardview/esquema completo; use para desmontagem, identificação e diagnóstico, e anexe seu .brd/.bv obtido legitimamente ao registro."
+  },
+  {
+   "category": "Placa-mãe PC",
+   "brand": "ASUS TUF",
+   "model": "TUF GAMING B550M-PLUS",
+   "motherboard": "TUF GAMING B550M-PLUS",
+   "version": "",
+   "sourceUrl": "https://www.asus.com/br/supportonly/tuf%20gaming%20b550m-plus/helpdesk_bios/",
+   "notes": "Página oficial do fabricante (manual/BIOS/suporte). Boardview/esquema completo normalmente não é publicado; anexe seu arquivo obtido legitimamente."
+  },
+  {
+   "category": "Placa-mãe PC",
+   "brand": "ASUS TUF",
+   "model": "TUF GAMING B450M-PLUS II",
+   "motherboard": "TUF GAMING B450M-PLUS II",
+   "version": "",
+   "sourceUrl": "https://www.asus.com/br/supportonly/tuf%20gaming%20b450m-plus%20ii/helpdesk_bios/",
+   "notes": "Página oficial do fabricante (manual/BIOS/suporte). Boardview/esquema completo normalmente não é publicado; anexe seu arquivo obtido legitimamente."
+  },
+  {
+   "category": "Placa-mãe PC",
+   "brand": "ASUS TUF",
+   "model": "TUF GAMING A520M-PLUS II",
+   "motherboard": "TUF GAMING A520M-PLUS II",
+   "version": "",
+   "sourceUrl": "https://www.asus.com/br/supportonly/tuf%20gaming%20a520m-plus%20ii/helpdesk_bios/",
+   "notes": "Página oficial do fabricante (manual/BIOS/suporte). Boardview/esquema completo normalmente não é publicado; anexe seu arquivo obtido legitimamente."
+  },
+  {
+   "category": "Placa-mãe PC",
+   "brand": "ASUS ROG",
+   "model": "ROG STRIX B450-F GAMING",
+   "motherboard": "ROG STRIX B450-F GAMING",
+   "version": "",
+   "sourceUrl": "https://www.asus.com/supportonly/rog%20strix%20b450-f%20gaming/helpdesk_bios/",
+   "notes": "Página oficial do fabricante (manual/BIOS/suporte). Boardview/esquema completo normalmente não é publicado; anexe seu arquivo obtido legitimamente."
+  },
+  {
+   "category": "Placa-mãe PC",
+   "brand": "Gigabyte",
+   "model": "H510M H (Rev. 1.7)",
+   "motherboard": "H510M H (Rev. 1.7)",
+   "version": "",
+   "sourceUrl": "https://www.gigabyte.com/br/Motherboard/H510M-H-rev-17/support",
+   "notes": "Página oficial do fabricante (manual/BIOS/suporte). Boardview/esquema completo normalmente não é publicado; anexe seu arquivo obtido legitimamente."
+  },
+  {
+   "category": "Placa-mãe PC",
+   "brand": "Gigabyte",
+   "model": "B550M DS3H (Rev. 1.7)",
+   "motherboard": "B550M DS3H (Rev. 1.7)",
+   "version": "",
+   "sourceUrl": "https://www.gigabyte.com/br/Motherboard/B550M-DS3H-rev-17",
+   "notes": "Página oficial do fabricante (manual/BIOS/suporte). Boardview/esquema completo normalmente não é publicado; anexe seu arquivo obtido legitimamente."
+  },
+  {
+   "category": "Placa-mãe PC",
+   "brand": "Gigabyte",
+   "model": "A520M S2H (Rev. 1.x)",
+   "motherboard": "A520M S2H (Rev. 1.x)",
+   "version": "",
+   "sourceUrl": "https://www.gigabyte.com/Motherboard/A520M-S2H-rev-1x/Support",
+   "notes": "Página oficial do fabricante (manual/BIOS/suporte). Boardview/esquema completo normalmente não é publicado; anexe seu arquivo obtido legitimamente."
+  },
+  {
+   "category": "Placa-mãe PC",
+   "brand": "ASRock",
+   "model": "H610M-HDVP/D5",
+   "motherboard": "H610M-HDVP/D5",
+   "version": "",
+   "sourceUrl": "https://www.asrock.com/MB/Intel/H610M-HDVPD5/index.br.asp",
+   "notes": "Página oficial do fabricante (manual/BIOS/suporte). Boardview/esquema completo normalmente não é publicado; anexe seu arquivo obtido legitimamente."
+  },
+  {
+   "category": "Placa-mãe PC",
+   "brand": "ASRock",
+   "model": "B450 Steel Legend",
+   "motherboard": "B450 Steel Legend",
+   "version": "",
+   "sourceUrl": "https://www.asrock.com/support/?cat=bBIOS",
+   "notes": "Página oficial do fabricante (manual/BIOS/suporte). Boardview/esquema completo normalmente não é publicado; anexe seu arquivo obtido legitimamente."
+  },
+  {
+   "category": "Placa-mãe PC",
+   "brand": "ASRock",
+   "model": "A520M-HDV",
+   "motherboard": "A520M-HDV",
+   "version": "",
+   "sourceUrl": "https://www.asrock.com/news/index.br.asp?iD=4738",
+   "notes": "Página oficial do fabricante (manual/BIOS/suporte). Boardview/esquema completo normalmente não é publicado; anexe seu arquivo obtido legitimamente."
+  },
+  {
+   "category": "Placa-mãe PC",
+   "brand": "MSI",
+   "model": "PRO H610M-G DDR4",
+   "motherboard": "PRO H610M-G DDR4",
+   "version": "",
+   "sourceUrl": "https://www.msi.com/Motherboard/PRO-H610M-G-DDR4/support",
+   "notes": "Página oficial do fabricante (manual/BIOS/suporte). Boardview/esquema completo normalmente não é publicado; anexe seu arquivo obtido legitimamente."
+  },
+  {
+   "category": "Placa-mãe PC",
+   "brand": "MSI",
+   "model": "B450M PRO-VDH MAX",
+   "motherboard": "B450M PRO-VDH MAX",
+   "version": "",
+   "sourceUrl": "http://br.msi.com/Motherboard/B450M-PRO-VDH-MAX/support",
+   "notes": "Página oficial do fabricante (manual/BIOS/suporte). Boardview/esquema completo normalmente não é publicado; anexe seu arquivo obtido legitimamente."
+  },
+  {
+   "category": "Placa-mãe PC",
+   "brand": "MSI",
+   "model": "B550M PRO-VDH",
+   "motherboard": "B550M PRO-VDH",
+   "version": "",
+   "sourceUrl": "https://br.msi.com/Motherboard/B550M-PRO-VDH/support",
+   "notes": "Página oficial do fabricante (manual/BIOS/suporte). Boardview/esquema completo normalmente não é publicado; anexe seu arquivo obtido legitimamente."
+  },
+  {
+   "category": "Placa-mãe PC",
+   "brand": "MSI",
+   "model": "A520M-A PRO",
+   "motherboard": "A520M-A PRO",
+   "version": "",
+   "sourceUrl": "https://br.msi.com/Motherboard/A520M-A-PRO/support",
+   "notes": "Página oficial do fabricante (manual/BIOS/suporte). Boardview/esquema completo normalmente não é publicado; anexe seu arquivo obtido legitimamente."
+  },
+  {
+   "category": "Placa-mãe PC",
+   "brand": "ASUS TUF",
+   "model": "TUF GAMING B550M-PLUS (manual)",
+   "motherboard": "TUF GAMING B550M-PLUS",
+   "version": "",
+   "sourceUrl": "https://www.asus.com/bt/motherboards-components/motherboards/tuf-gaming/tuf-gaming-b550m-plus/helpdesk_manual?model2Name=TUF-GAMING-B550M-PLUS",
+   "notes": "Manual oficial ASUS com layout/conectores da placa."
+  },
+  {
+   "category": "Placa de vídeo",
+   "brand": "Gigabyte",
+   "model": "GeForce RTX 3060 WINDFORCE OC 12G Rev 1.0",
+   "motherboard": "",
+   "version": "",
+   "sourceUrl": "https://www.aorus.com/graphics-cards/GV-N3060WF2OC-12GD-rev-10/specification",
+   "notes": "Página oficial do fabricante (especificações/suporte). Boardview/esquema de GPU normalmente não é publicado oficialmente; anexe seu arquivo obtido legitimamente e confira PCB/revisão."
+  },
+  {
+   "category": "Placa de vídeo",
+   "brand": "Gigabyte",
+   "model": "GeForce RTX 3060 GAMING OC 12G Rev 1.0",
+   "motherboard": "",
+   "version": "",
+   "sourceUrl": "https://www.aorus.com/graphics-cards/GV-N3060GAMING-OC-12GD-rev-10/specification",
+   "notes": "Página oficial do fabricante (especificações/suporte). Boardview/esquema de GPU normalmente não é publicado oficialmente; anexe seu arquivo obtido legitimamente e confira PCB/revisão."
+  },
+  {
+   "category": "Placa de vídeo",
+   "brand": "Gigabyte",
+   "model": "GeForce RTX 3060 VISION OC 12G Rev 1.0",
+   "motherboard": "",
+   "version": "",
+   "sourceUrl": "https://www.gigabyte.com/ge/Graphics-Card/GV-N3060VISION-OC-12GD-rev-10/sp",
+   "notes": "Página oficial do fabricante (especificações/suporte). Boardview/esquema de GPU normalmente não é publicado oficialmente; anexe seu arquivo obtido legitimamente e confira PCB/revisão."
+  },
+  {
+   "category": "Placa de vídeo",
+   "brand": "ASUS",
+   "model": "Phoenix GeForce RTX 3060 12G",
+   "motherboard": "",
+   "version": "",
+   "sourceUrl": "https://www.asus.com/ch-en/motherboards-components/graphics-cards/phoenix/ph-rtx3060-12g/techspec/",
+   "notes": "Página oficial do fabricante (especificações/suporte). Boardview/esquema de GPU normalmente não é publicado oficialmente; anexe seu arquivo obtido legitimamente e confira PCB/revisão."
+  }
+ ]
+}
