@@ -77,7 +77,7 @@ function fixMojibakeDeep(v,key){
   return v;
 }
 
-const COLLECTIONS = ['clients', 'services', 'products', 'orders', 'sales', 'finance', 'stock_moves', 'visits', 'reminders', 'bios', 'boardviews', 'loans', 'used_items'];
+const COLLECTIONS = ['clients', 'services', 'products', 'orders', 'sales', 'finance', 'stock_moves', 'visits', 'reminders', 'bios', 'boardviews', 'loans', 'used_items', 'contracts', 'tasks', 'time_entries', 'chat_messages', 'coupons', 'returns', 'budgets'];
 // Configurações que NUNCA sincronizam nem vão para backup/importação.
 const SECRET_SETTING_KEYS = ['geminiApiKey','iaApiKey','syncToken','maposSyncToken','cloudSyncToken','cloudSyncConfig','telegramApiId','telegramApiHash','telegramSession','telegramConfig','mpAccessToken','mpConfig','mercadoPagoToken','adminHash','password','emailConfig','smtpPassword','emailPassword','users'];
 function sanitizeSettings(obj) {
@@ -208,12 +208,12 @@ function sessionOk(token) {
 // acesso total. Usuários criados têm login/senha próprios (hash scrypt, nunca
 // exibido), papel e permissões por módulo. Usuários e senhas NÃO vão para
 // backup exportado nem sincronizam (cada ambiente tem os seus).
-const PERMISSIONS = ['painel','ordens','agenda','lembretes','clientes','servicos','estoque','bios','boardviews','telegram','vendas','financeiro','relatorios','emprestimos','feira'];
+const PERMISSIONS = ['painel','ordens','agenda','lembretes','clientes','servicos','estoque','bios','boardviews','telegram','vendas','financeiro','relatorios','emprestimos','feira','equipe','contratos','marketing'];
 const ROLE_PRESETS = {
   admin: PERMISSIONS.slice(),
-  tecnico: ['painel','ordens','agenda','lembretes','clientes','servicos','estoque','bios','boardviews','emprestimos','feira'],
-  atendimento: ['painel','ordens','agenda','lembretes','clientes','vendas','feira'],
-  financeiro: ['painel','ordens','clientes','vendas','financeiro','relatorios']
+  tecnico: ['painel','ordens','agenda','lembretes','clientes','servicos','estoque','bios','boardviews','emprestimos','feira','equipe'],
+  atendimento: ['painel','ordens','agenda','lembretes','clientes','vendas','feira','marketing','equipe'],
+  financeiro: ['painel','ordens','clientes','vendas','financeiro','relatorios','contratos']
 };
 function cleanPermissions(list, role) {
   const arr = Array.isArray(list) ? list.filter(x => PERMISSIONS.includes(x)) : [];
@@ -313,7 +313,7 @@ const WARRANTY_TERMS_SEED = [
  {
   "id": "mapos-1",
   "title": "1-Garantia",
-  "text": "TERMO DE GARANTIA DE SERVIÇOS E PRODUTOS\n\nPrestador: Sua Informática\n\nContato: contato@exemplo.com\n\n1. GARANTIA DOS SERVIÇOS\n\nOs serviços prestados possuem garantia legal de 90 (noventa) dias, contados a partir da conclusão do serviço, conforme previsto no Código de Defesa do Consumidor (CDC), quando aplicável.\n\nA garantia cobre:\n\n- Problemas diretamente relacionados aos serviços executados.\n\n- Falhas decorrentes de instalação, configuração ou manutenção realizada.\n\n- Correção de defeitos decorrentes da execução inadequada do serviço.\n\n2. GARANTIA DE PRODUTOS\n\nOs produtos e equipamentos fornecidos possuem garantia contra defeitos de fabricação e funcionamento, respeitando os prazos e condições estabelecidos pelo Código de Defesa do Consumidor e pelo fabricante.\n\nA garantia não cobre danos decorrentes de mau uso, acidentes ou alterações realizadas indevidamente no produto, desde que devidamente comprovados.\n\n3. SITUAÇÕES NÃO COBERTAS PELA GARANTIA\n\nA garantia não cobre problemas comprovadamente decorrentes de:\n\n- Mau uso ou utilização inadequada do equipamento.\n\n- Quedas, impactos, contato com líquidos ou danos físicos.\n\n- Intervenções de terceiros que tenham causado o defeito.\n\n- Problemas elétricos externos, como surtos de tensão, curto-circuitos ou instalações elétricas inadequadas.\n\n- Alterações nas configurações ou modificações que tenham provocado o problema apresentado.\n\n4. SUPORTE E ATENDIMENTO\n\nDurante o período de garantia, o cliente terá direito à análise e à correção dos problemas cobertos, sem custos adicionais.\n\nCaso seja constatado que o problema não está relacionado ao serviço ou produto coberto pela garantia, será apresentado um novo orçamento para aprovação do cliente antes da execução de qualquer serviço adicional.\n\n5. PRAZO DE ATENDIMENTO\n\nO prazo para análise, diagnóstico e solução poderá variar conforme a complexidade do problema e a disponibilidade de peças ou componentes necessários.\n\nO cliente será informado previamente sobre a previsão de atendimento e eventuais alterações no prazo.\n\n6. DISPOSIÇÕES FINAIS\n\nEste termo é válido exclusivamente para os serviços e produtos descritos na respectiva ordem de serviço, nota fiscal ou comprovante de contratação.\n\nAs condições aqui estabelecidas não excluem nem restringem os direitos garantidos ao consumidor pela legislação vigente.\n\nAgradecemos pela confiança e preferência!\n\nQue Deus abençoe!",
+  "text": "TERMO DE GARANTIA DE SERVIÇOS E PRODUTOS\n\nPrestador: Landim Informática (Rivaldo da Silva Landim)\n\nContato: rivaldodasilvalandim@gmail.com\n\n1. GARANTIA DOS SERVIÇOS\n\nOs serviços prestados possuem garantia legal de 90 (noventa) dias, contados a partir da conclusão do serviço, conforme previsto no Código de Defesa do Consumidor (CDC), quando aplicável.\n\nA garantia cobre:\n\n- Problemas diretamente relacionados aos serviços executados.\n\n- Falhas decorrentes de instalação, configuração ou manutenção realizada.\n\n- Correção de defeitos decorrentes da execução inadequada do serviço.\n\n2. GARANTIA DE PRODUTOS\n\nOs produtos e equipamentos fornecidos possuem garantia contra defeitos de fabricação e funcionamento, respeitando os prazos e condições estabelecidos pelo Código de Defesa do Consumidor e pelo fabricante.\n\nA garantia não cobre danos decorrentes de mau uso, acidentes ou alterações realizadas indevidamente no produto, desde que devidamente comprovados.\n\n3. SITUAÇÕES NÃO COBERTAS PELA GARANTIA\n\nA garantia não cobre problemas comprovadamente decorrentes de:\n\n- Mau uso ou utilização inadequada do equipamento.\n\n- Quedas, impactos, contato com líquidos ou danos físicos.\n\n- Intervenções de terceiros que tenham causado o defeito.\n\n- Problemas elétricos externos, como surtos de tensão, curto-circuitos ou instalações elétricas inadequadas.\n\n- Alterações nas configurações ou modificações que tenham provocado o problema apresentado.\n\n4. SUPORTE E ATENDIMENTO\n\nDurante o período de garantia, o cliente terá direito à análise e à correção dos problemas cobertos, sem custos adicionais.\n\nCaso seja constatado que o problema não está relacionado ao serviço ou produto coberto pela garantia, será apresentado um novo orçamento para aprovação do cliente antes da execução de qualquer serviço adicional.\n\n5. PRAZO DE ATENDIMENTO\n\nO prazo para análise, diagnóstico e solução poderá variar conforme a complexidade do problema e a disponibilidade de peças ou componentes necessários.\n\nO cliente será informado previamente sobre a previsão de atendimento e eventuais alterações no prazo.\n\n6. DISPOSIÇÕES FINAIS\n\nEste termo é válido exclusivamente para os serviços e produtos descritos na respectiva ordem de serviço, nota fiscal ou comprovante de contratação.\n\nAs condições aqui estabelecidas não excluem nem restringem os direitos garantidos ao consumidor pela legislação vigente.\n\nAgradecemos pela confiança e preferência!\n\nQue Deus abençoe!",
   "isDefault": true
  },
  {
@@ -411,7 +411,7 @@ function boardviewSafeName(name, id) {
 // Registros fictícios marcados com demo:true e IDs altos (910001+) para nunca
 // colidir com dados reais. "Excluir demonstração" apaga SÓ esses registros,
 // preservando configurações, usuários, senhas e qualquer dado real.
-const DEMO_COLLECTIONS = ['clients','services','products','orders','sales','finance','stock_moves','visits','reminders','bios','boardviews','loans','used_items'];
+const DEMO_COLLECTIONS = ['clients','services','products','orders','sales','finance','stock_moves','visits','reminders','bios','boardviews','loans','used_items','contracts','tasks','time_entries','chat_messages','coupons','returns','budgets'];
 function demoCounts() {
   const counts = {}; let total = 0;
   for (const c of DEMO_COLLECTIONS) { counts[c] = colAll(c).filter(r => r && r.demo).length; total += counts[c]; }
@@ -426,7 +426,7 @@ function demoData() {
   const mark = rows => rows.map(r => Object.assign({ demo: true, updatedAt: now }, r));
   return {
     clients: mark([
-      {id:B+1,name:'Maria Silva (demonstração)',phone:'(11) 90000-0001',email:'maria@exemplo.com',document:'',address:'Rua Exemplo, 100 - São Paulo/SP',notes:'[DEMONSTRAÇÃO] Cliente fictícia para conhecer o sistema.'},
+      {id:B+1,name:'Maria Silva (demonstração)',birthday:demoDate(3).slice(5),phone:'(11) 90000-0001',email:'maria@exemplo.com',document:'',address:'Rua Exemplo, 100 - São Paulo/SP',notes:'[DEMONSTRAÇÃO] Cliente fictícia para conhecer o sistema.'},
       {id:B+2,name:'João Santos (demonstração)',phone:'(11) 90000-0002',email:'joao@exemplo.com',document:'',address:'Av. Exemplo, 200 - Campinas/SP',notes:'[DEMONSTRAÇÃO]'},
       {id:B+3,name:'Empresa Exemplo Ltda (demonstração)',phone:'(11) 3000-0003',email:'contato@empresa-exemplo.com',document:'',address:'Rua das Demonstrações, 300 - Belo Horizonte/MG',notes:'[DEMONSTRAÇÃO] Cliente empresa fictício.'},
       {id:B+4,name:'Ana Oliveira (demonstração)',phone:'(11) 90000-0004',email:'ana@exemplo.com',document:'',address:'',notes:'[DEMONSTRAÇÃO]'}
@@ -440,7 +440,7 @@ function demoData() {
       {id:B+16,name:'Diagnóstico completo (demonstração)',description:'',priceCents:8000,active:1}
     ]),
     products: mark([
-      {id:B+21,name:'SSD 480GB (demonstração)',category:'Armazenamento',sku:'DEMO-SSD480',costCents:22000,priceCents:34900,stock:6,minStock:2,active:1},
+      {id:B+21,name:'SSD 480GB (demonstração)',category:'Armazenamento',sku:'DEMO-SSD480',barcode:'789000000001',supplier:'Fornecedor Exemplo',supplierPriceCents:22000,lastMoveDate:demoDate(-2),costCents:22000,priceCents:34900,stock:6,minStock:2,active:1},
       {id:B+22,name:'Memória RAM 8GB DDR4 (demonstração)',category:'Memória',sku:'DEMO-RAM8',costCents:11000,priceCents:17900,stock:9,minStock:3,active:1},
       {id:B+23,name:'Pasta térmica 4g (demonstração)',category:'Insumos',sku:'DEMO-PASTA',costCents:1800,priceCents:3500,stock:14,minStock:4,active:1},
       {id:B+24,name:'Teclado USB (demonstração)',category:'Periféricos',sku:'DEMO-TEC',costCents:2500,priceCents:4900,stock:5,minStock:2,active:1},
@@ -462,7 +462,7 @@ function demoData() {
       {id:B+52,kind:'receita',description:'Venda demonstração - João Santos',category:'Venda',amountCents:10890,dueDate:demoDate(-3),paidDate:demoDate(-3),paymentMethod:'Pix',clientId:B+2,orderId:null,saleId:B+41,notes:'[DEMONSTRAÇÃO]'},
       {id:B+53,kind:'receita',description:'OS demonstração - Maria Silva (a receber)',category:'Ordem de serviço',amountCents:54900,dueDate:demoDate(2),paidDate:'',paymentMethod:'',clientId:B+1,orderId:B+31,saleId:null,notes:'[DEMONSTRAÇÃO]'},
       {id:B+54,kind:'despesa',description:'Compra de peças (demonstração)',category:'Estoque',amountCents:35000,dueDate:demoDate(4),paidDate:'',paymentMethod:'Boleto',clientId:null,orderId:null,saleId:null,notes:'[DEMONSTRAÇÃO]'},
-      {id:B+55,kind:'despesa',description:'Internet da loja (demonstração)',category:'Fixo',amountCents:11990,dueDate:demoDate(-5),paidDate:demoDate(-5),paymentMethod:'Débito',clientId:null,orderId:null,saleId:null,notes:'[DEMONSTRAÇÃO]'}
+      {id:B+55,kind:'despesa',scope:'loja',description:'Internet da loja (demonstração)',category:'Fixo',amountCents:11990,dueDate:demoDate(-5),paidDate:demoDate(-5),paymentMethod:'Débito',clientId:null,orderId:null,saleId:null,notes:'[DEMONSTRAÇÃO]'}
     ]),
     stock_moves: mark([
       {id:B+61,productId:B+21,type:'entrada',qty:6,reason:'Estoque inicial (demonstração)',date:demoDate(-10)},
@@ -486,7 +486,14 @@ function demoData() {
     used_items: mark([
       {id:B+94,name:'Notebook usado ExemploBook 14 (demonstração)',description:'Revisado, SSD 240GB, bateria segurando carga. [DEMONSTRAÇÃO]',priceCents:129900,photo:'',status:'disponivel',notes:''},
       {id:B+95,name:'Monitor usado 21,5" (demonstração)',description:'Full HD, sem manchas. [DEMONSTRAÇÃO]',priceCents:39900,photo:'',status:'disponivel',notes:''}
-    ])
+    ]),
+    contracts: mark([{id:B+101,clientId:B+3,name:'Manutenção mensal Empresa Exemplo (demonstração)',amountCents:49900,day:10,nextDate:demoDate(5),active:1,generateOrder:1,notes:'[DEMONSTRAÇÃO]'}]),
+    tasks: mark([{id:B+102,title:'Testar notebook da OS demonstração',assignee:'Técnico',date:demoDate(0),status:'pendente',orderId:B+31,notes:'[DEMONSTRAÇÃO]'}]),
+    time_entries: mark([{id:B+103,user:'Técnico',date:demoDate(0),in:'08:00',out:'',notes:'[DEMONSTRAÇÃO]'}]),
+    chat_messages: mark([{id:B+104,author:'Administrador',text:'Bom dia, equipe! (demonstração)',at:now}]),
+    coupons: mark([{id:B+105,code:'BANCADA10',percent:10,active:1,validUntil:demoDate(30),notes:'[DEMONSTRAÇÃO]'}]),
+    returns: mark([]),
+    budgets: mark([{id:B+106,clientId:B+2,equipment:'Notebook Exemplo',description:'Troca de SSD + limpeza (demonstração)',amountCents:54900,status:'aprovado',date:demoDate(-1),notes:'[DEMONSTRAÇÃO]'}])
   };
 }
 function loadDemoData() {
@@ -2208,6 +2215,7 @@ ${portalSupportBox(o, client)}
 ${mpBox}
 ${signBox}
 ${reviewBox}
+<section class="card"><h2>🤖 Pergunte sobre sua OS</h2><form method="POST" action="/portal/${escHtml(o.portalToken)}/perguntar"><label>Sua pergunta</label><input name="question" required maxlength="500" placeholder="Ex.: já ficou pronto?"><div class="actions"><button class="btn ok" type="submit">Perguntar</button></div></form></section>
 ${pixBox}
 ${items}
 ${photos}
@@ -2785,7 +2793,14 @@ const server = http.createServer(async (req, res) => {
   try {
     const url = new URL(req.url, 'http://x');
     const p = url.pathname;
-    const portalMatch = p.match(/^\/portal\/([A-Za-z0-9_-]+)(\/decidir|\/avaliar|\/assinar|\/pix-mp|\/link-mp|\/suporte|\/suporte-programa|\/suporte-instalador|\/suporte-cancelar)?$/);
+    if (p === '/catalogo' && req.method === 'GET') {
+      const st = kvGet('settings') || {};
+      const items = [...colAll('products').filter(x => x.active !== 0 && (x.stock || 0) > 0).map(x => ({ name: x.name, price: x.priceCents, desc: x.category || '' })),
+        ...colAll('used_items').filter(x => x.status === 'disponivel').map(x => ({ name: x.name, price: x.priceCents, desc: x.description || '' }))];
+      const cards = items.map(i => `<div class="card"><h3>${escHtml(i.name)}</h3><p>${escHtml(i.desc)}</p><b>R$ ${((i.price || 0) / 100).toFixed(2).replace('.', ',')}</b></div>`).join('') || '<p>Nenhum item disponível no momento.</p>';
+      return send(res, 200, `<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Catálogo — ${escHtml(st.companyName || 'Landim Informática')}</title><style>body{font-family:system-ui;margin:0;background:#eaf4ff;color:#0b2f63}main{max-width:900px;margin:auto;padding:24px}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}.card{background:#fff;border-radius:16px;padding:16px;box-shadow:0 6px 20px rgba(0,0,0,.08)}@media(prefers-color-scheme:dark){body{background:#000;color:#fff}.card{background:#111}}</style><main><h1>🛍️ Catálogo — ${escHtml(st.companyName || 'Landim Informática')}</h1><div class="grid">${cards}</div><p>Criado por Rivaldo Landim · Pio-Bancada v3.1</p></main></html>`, 'text/html; charset=utf-8');
+    }
+    const portalMatch = p.match(/^\/portal\/([A-Za-z0-9_-]+)(\/decidir|\/avaliar|\/assinar|\/pix-mp|\/link-mp|\/suporte|\/suporte-programa|\/suporte-instalador|\/suporte-cancelar|\/perguntar)?$/);
     if (portalMatch) {
       const order = orderByPortalToken(portalMatch[1]);
       if (!order) return portalNotFound(res);
@@ -2852,6 +2867,20 @@ const server = http.createServer(async (req, res) => {
         logEvent('ok', 'os', 'Assinatura do cliente pelo portal',
           'OS #' + order.id + (order.equipment ? ' · ' + order.equipment : '') + ' — cliente assinou pelo link no celular dele.', name);
         return send(res, 200, portalPage(updated, '✍️ Assinatura registrada! Obrigado.'), 'text/html; charset=utf-8');
+      }
+      if (req.method === 'POST' && portalMatch[2] === '/perguntar') {
+        const raw = await readBody(req); const form = new URLSearchParams(raw);
+        const q = String(form.get('question') || '').trim().slice(0, 500);
+        if (!q) return send(res, 400, portalPage(order, 'Escreva sua pergunta.'), 'text/html; charset=utf-8');
+        const st = kvGet('settings') || {};
+        const total = (order.items || []).reduce((a, i) => a + i.qty * i.unitCents, 0) - (order.discountCents || 0);
+        const info = ['Empresa: ' + (st.companyName || 'Landim Informática'), 'OS: ' + order.id, 'Equipamento: ' + [order.equipment, order.brandModel].filter(Boolean).join(' '), 'Status: ' + (PORTAL_STATUS[order.status] || order.status), 'Previsão: ' + (order.dueDate || 'a combinar'), 'Valor total: R$ ' + (total / 100).toFixed(2).replace('.', ',')].join('\n');
+        try {
+          const ans = await callGemini('Você atende o cliente no portal da assistência técnica. Responda em português, curto e cordial, SOMENTE com as informações públicas da OS abaixo. Não invente prazo, valor ou diagnóstico. Se não souber, peça para falar no WhatsApp da loja.', info + '\n\nPergunta do cliente: ' + q, { maxTokens: 500 });
+          return send(res, 200, portalPage(order, '🤖 ' + ans), 'text/html; charset=utf-8');
+        } catch (e) {
+          return send(res, 200, portalPage(order, '🤖 No momento não consegui responder. Status atual: ' + (PORTAL_STATUS[order.status] || order.status) + '. Fale com a loja pelo WhatsApp para mais detalhes.'), 'text/html; charset=utf-8');
+        }
       }
       if (req.method === 'POST' && (portalMatch[2] === '/pix-mp' || portalMatch[2] === '/link-mp')) {
         if (!mpPublic().configured)
@@ -3718,11 +3747,29 @@ const server = http.createServer(async (req, res) => {
         'Link de acompanhamento da OS #' + order.id + (body.regenerate ? ' regenerado (o anterior deixou de valer)' : ' gerado/consultado') + ' (link não registrado).', currentUser);
       return send(res, 200, { ok: true, token: order.portalToken, path: '/portal/' + order.portalToken });
     }
+    if (p === '/api/contracts/generate' && req.method === 'POST') {
+      if (!hasPermission(currentUser, 'contratos')) return send(res, 403, { error: 'Sem permissão para contratos.' });
+      const hoje = new Date().toISOString().slice(0, 10); let made = 0;
+      for (const c of colAll('contracts').filter(x => x.active !== 0 && x.nextDate && x.nextDate <= hoje)) {
+        colPut('finance', { kind: 'receita', scope: 'loja', description: 'Contrato: ' + (c.name || 'Manutenção mensal'), category: 'Contrato', amountCents: c.amountCents || 0, dueDate: c.nextDate, paidDate: '', paymentMethod: '', clientId: c.clientId || null, orderId: null, saleId: null, contractId: c.id, notes: 'Gerado automaticamente pelo contrato mensal.' });
+        let oid = null;
+        if (c.generateOrder) { const o = colPut('orders', { clientId: c.clientId || null, equipment: 'Contrato de manutenção', brandModel: c.name || '', problem: 'Manutenção mensal programada', status: 'aberta', priority: 'normal', openedDate: hoje, dueDate: c.nextDate, items: [], discountCents: 0, notes: 'Gerada pelo contrato mensal.' }); oid = o.id; }
+        const d = new Date(c.nextDate + 'T12:00:00'); d.setMonth(d.getMonth() + 1);
+        colPut('contracts', Object.assign({}, c, { nextDate: d.toISOString().slice(0, 10), lastGeneratedAt: new Date().toISOString(), lastOrderId: oid }));
+        made++;
+      }
+      logEvent('ok', 'sistema', 'Contratos mensais gerados', made + ' cobrança(s)/OS de contrato gerada(s).', currentUser);
+      return send(res, 200, { ok: true, made });
+    }
+    if (p === '/api/backup/auto' && req.method === 'POST') { if (!adminOnly()) return denyAdmin();
+      const cfg = { enabled: !!body.enabled, time: /^\d{2}:\d{2}$/.test(body.time || '') ? body.time : '23:00' };
+      kvSet('backupAutoConfig', cfg); return send(res, 200, { ok: true, backupAuto: cfg, lastBackup: kvGet('lastBackup') }); }
+    if (p === '/api/backup/auto' && req.method === 'GET') { return send(res, 200, { ok: true, backupAuto: kvGet('backupAutoConfig') || { enabled: true, time: '23:00' }, lastBackup: kvGet('lastBackup') }); }
     const m = p.match(/^\/api\/col\/([a-z_]+)(?:\/(\d+))?$/);
     if (m && COLLECTIONS.includes(m[1])) {
       const COL_PERM = { clients: 'clientes', services: 'servicos', products: 'estoque', orders: 'ordens',
         sales: 'vendas', finance: 'financeiro', stock_moves: 'estoque', visits: 'agenda',
-        reminders: 'lembretes', bios: 'bios', boardviews: 'boardviews', loans: 'emprestimos', used_items: 'feira' };
+        reminders: 'lembretes', bios: 'bios', boardviews: 'boardviews', loans: 'emprestimos', used_items: 'feira', contracts: 'contratos', tasks: 'equipe', time_entries: 'equipe', chat_messages: 'equipe', coupons: 'vendas', returns: 'vendas', budgets: 'ordens' };
       if (!hasPermission(currentUser, COL_PERM[m[1]] || 'painel'))
         return send(res, 403, { error: 'Seu usuário não tem permissão para alterar esta área. Peça ao administrador em Configurações → Usuários.' });
       if (req.method === 'POST' && !m[2]) {
@@ -3785,6 +3832,13 @@ const server = http.createServer(async (req, res) => {
     return send(res, (e && e.status) || 500, { error: String(e && e.message || e) });
   }
 });
+setInterval(() => { try {
+  const cfg = kvGet('backupAutoConfig') || { enabled: true, time: '23:00' };
+  if (!cfg.enabled) return;
+  const parts = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date()).reduce((a, x) => (a[x.type] = x.value, a), {});
+  const today = `${parts.year}-${parts.month}-${parts.day}`;
+  if (`${parts.hour}:${parts.minute}` === cfg.time && kvGet('backupAutoLastDate') !== today) { kvSet('backupAutoLastDate', today); writeBackup('automatico'); }
+} catch (e) {} }, 30000);
 server.listen(PORT, () => {
   console.log(`Landim Informática rodando na porta ${PORT} (dados em ${DATA_DIR}, banco ${db ? 'SQLite' : 'JSON'})`);
   logEvent('info', 'sistema', 'Sistema iniciado', 'Pio-Bancada iniciado na porta ' + PORT + '.');

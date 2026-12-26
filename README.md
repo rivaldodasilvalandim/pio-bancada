@@ -2,7 +2,7 @@
 
 **Pio-Bancada** é o sistema completo e gratuito para **assistência técnica de informática**, criado por **Rivaldo Landim** (Landim Informática).
 
-**Versão atual: Pio-Bancada v3.0**
+**Versão atual: Pio-Bancada v3.1**
 Funciona no celular e no computador, na nuvem ou 100% local, em português.
 
 ![Logo](public/logo.png)
@@ -11,8 +11,8 @@ Funciona no celular e no computador, na nuvem ou 100% local, em português.
 
 ### 🪟 Windows (jeito mais fácil — pessoa comum, sem programação)
 
-1. Clique em **[⬇️ Baixar o Pio-Bancada v3.0 para Windows](https://github.com/rivaldodasilvalandim/pio-bancada/releases/latest)** (vai abrir a página da versão mais nova).
-2. Nessa página, em **Assets**, clique em **`Pio-Bancada-v3.0-Windows.zip`** para baixar.
+1. Clique em **[⬇️ Baixar o Pio-Bancada v3.1 para Windows](https://github.com/rivaldodasilvalandim/pio-bancada/releases/latest)** (vai abrir a página da versão mais nova).
+2. Nessa página, em **Assets**, clique em **`Pio-Bancada-v3.1-Windows.zip`** para baixar.
 3. Abra o arquivo baixado e clique em **Extrair tudo** (ou clique com o botão direito → **Extrair tudo...**).
 4. Abra o **`Pio-Bancada-Instalador.exe`** e siga o instalador: **Avançar → Instalar → Concluir**. Não precisa de senha de administrador.
 5. Abra o **Pio-Bancada** pelo ícone novo na área de trabalho (escudo azul com **L**).
@@ -187,3 +187,8 @@ Se o **Pio-Bancada** te ajudou e quiser ajudar, meu Pix é:
 **rivaldodasilvalandim@gmail.com**
 
 Obrigado! 🙏
+
+
+## ✨ Novidades v3.1 — Gestão
+
+Financeiro+ (contas a pagar com aviso, fluxo previsto, meta com barrinha, custo/lucro por OS, comissão, DRE, cobrança WhatsApp, loja/pessoal), clientes (aniversário, sumido, avaliação Google), estoque (código de barras, fornecedor, peça parada), bancada (tempo de reparo, foto antes/depois), vendas (cupom, troca/devolução, garantia), equipe (ponto, tarefas, chat interno, permissões), marketing (post de OS entregue, promoção da semana), agenda com rota no mapa, contratos mensais com geração automática, orçamento que vira OS em 1 toque, backup automático diário, recibo com QR, garantia por peça, satisfação pós-entrega, catálogo público em `/catalogo` e IA respondendo o cliente no portal só com informações públicas da OS.
