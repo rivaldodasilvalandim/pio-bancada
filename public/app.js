@@ -5,10 +5,10 @@ const money = c => 'R$ ' + ((c || 0) / 100).toLocaleString('pt-BR', {minimumFrac
 const cents = v => Math.round(parseFloat(String(v || '0').replace(/\./g, '').replace(',', '.')) * 100) || 0;
 const fmtDate = d => d ? String(d).slice(0, 10).split('-').reverse().join('/') : '—';
 const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
-let DB = {settings: {}, clients: [], services: [], products: [], orders: [], sales: [], finance: [], stock_moves: [], visits: [], reminders: [], bios: [], boardviews: [], lastBackup: null, ia: {configured: false, model: 'gemini-3.5-flash', maskedKey: ''}, sync: {url: 'http://SEU-SERVIDOR:8080', configured: false, maskedToken: '', auto: false, time: '22:30', lastSync: null}, demo: {present: false, total: 0, counts: {}}, telegram: {configuredApi: false, connected: false, login: {state: 'idle'}}, email: {configured: false}, currentUser: null, users: [], cloudSync: {url: 'http://SEU-SERVIDOR', configured: false, maskedToken: '', auto: false, intervalMin: 15, lastSync: null}};
+let DB = {settings: {}, clients: [], services: [], products: [], orders: [], sales: [], finance: [], stock_moves: [], visits: [], reminders: [], bios: [], boardviews: [], loans: [], used_items: [], lastBackup: null, mp: {configured: false, maskedToken: ''}, ia: {configured: false, model: 'gemini-3.5-flash', maskedKey: ''}, sync: {url: 'http://SEU-SERVIDOR:8080', configured: false, maskedToken: '', auto: false, time: '22:30', lastSync: null}, demo: {present: false, total: 0, counts: {}}, telegram: {configuredApi: false, connected: false, login: {state: 'idle'}}, email: {configured: false}, currentUser: null, users: [], cloudSync: {url: 'http://SEU-SERVIDOR', configured: false, maskedToken: '', auto: false, intervalMin: 15, lastSync: null}};
 let page = 'painel';
-const APP_VERSION_DEFAULT = '2.1';
-function appVersion() { return String((DB.settings && DB.settings.appVersion) || APP_VERSION_DEFAULT).trim() || APP_VERSION_DEFAULT; }
+const APP_VERSION_DEFAULT = '3.0';
+function appVersion() { const v = String((DB.settings && DB.settings.appVersion) || APP_VERSION_DEFAULT).trim(); return (!v || v === '2.1') ? APP_VERSION_DEFAULT : v; }
 function versionBadge(cls) { return `<span class="app-version ${cls||''}" title="Versão do Pio-Bancada">Pio-Bancada v${esc(appVersion())}</span>`; }
 
 // ---------- Caixas próprias do Pio-Bancada (sem caixa do navegador) ----------
@@ -337,9 +337,9 @@ const ICON_SETS = [
   ['hyperos-noturno','🌌','HyperOS Noturno','HyperOS em degradê profundo, brilho suave no escuro']
 ];
 // Degradês próprios por área, no espírito dos ícones do HyperOS 3 (desenho nosso, sem arquivos da Xiaomi)
-const HYPER_GRADIENTS = {painel:['#ff9a3d','#ff5e3a'],ordens:['#38b6ff','#1668dc'],os:['#38b6ff','#1668dc'],agenda:['#a06bff','#6d28d9'],lembretes:['#ffc53d','#f97316'],clientes:['#ff6b9d','#db2777'],servicos:['#2dd4bf','#0d9488'],estoque:['#ffb03d','#ea580c'],bios:['#8b5cf6','#5b21b6'],boardviews:['#34d399','#059669'],telegram:['#38bdf8','#0284c7'],vendas:['#c084fc','#7c3aed'],financeiro:['#4ade80','#16a34a'],relatorios:['#fb7185','#e11d48'],logs:['#64748b','#1e293b'],config:['#94a3b8','#475569'],mais:['#64748b','#334155'],check:['#4ade80','#16a34a'],chart:['#fb923c','#ea580c'],box:['#ffb03d','#ea580c'],backup:['#60a5fa','#2563eb'],up:['#38bdf8','#0369a1']};
+const HYPER_GRADIENTS = {painel:['#ff9a3d','#ff5e3a'],ordens:['#38b6ff','#1668dc'],os:['#38b6ff','#1668dc'],agenda:['#a06bff','#6d28d9'],lembretes:['#ffc53d','#f97316'],clientes:['#ff6b9d','#db2777'],servicos:['#2dd4bf','#0d9488'],estoque:['#ffb03d','#ea580c'],bios:['#8b5cf6','#5b21b6'],boardviews:['#34d399','#059669'],telegram:['#38bdf8','#0284c7'],vendas:['#c084fc','#7c3aed'],financeiro:['#4ade80','#16a34a'],relatorios:['#fb7185','#e11d48'],emprestimos:['#2dd4bf','#0f766e'],feira:['#fbbf24','#d97706'],logs:['#64748b','#1e293b'],config:['#94a3b8','#475569'],mais:['#64748b','#334155'],check:['#4ade80','#16a34a'],chart:['#fb923c','#ea580c'],box:['#ffb03d','#ea580c'],backup:['#60a5fa','#2563eb'],up:['#38bdf8','#0369a1']};
 function hyperVars(name, fallback) { const g = HYPER_GRADIENTS[name] || [fallback || '#38b6ff', fallback || '#1668dc']; return `--ic-c1:${g[0]};--ic-c2:${g[1]};--ic-color:${g[1]}`; }
-const ICON_EMOJI = {painel:'🏠',ordens:'🧾',os:'🧾',agenda:'📅',lembretes:'🔔',clientes:'👥',servicos:'🛠️',estoque:'📦',bios:'💾',boardviews:'🧩',telegram:'✈️',vendas:'🛒',financeiro:'💰',relatorios:'📊',logs:'📜',config:'⚙️',mais:'☰',check:'✅',chart:'📈',box:'📦',backup:'💾',up:'⬆️'};
+const ICON_EMOJI = {painel:'🏠',ordens:'🧾',os:'🧾',agenda:'📅',lembretes:'🔔',clientes:'👥',servicos:'🛠️',estoque:'📦',bios:'💾',boardviews:'🧩',telegram:'✈️',vendas:'🛒',financeiro:'💰',relatorios:'📊',emprestimos:'🔁',feira:'🏷️',logs:'📜',config:'⚙️',mais:'☰',check:'✅',chart:'📈',box:'📦',backup:'💾',up:'⬆️'};
 const HERO_STYLES = [
   ['notebook','💻','Notebook Glass','Notebook brilhante sobre vidro azul moderno'],
   ['glass','🪟','Glass chique','Vidro fosco moderno, brilho e profundidade'],
@@ -659,12 +659,12 @@ if (window.matchMedia) {
 }
 
 // ---------- Usuários e permissões ----------
-const PERM_LABELS = {painel:'Painel', ordens:'Ordens de serviço', agenda:'Agenda de visitas', lembretes:'Lembretes preventivos', clientes:'Clientes', servicos:'Serviços', estoque:'Estoque', bios:'Banco de BIOS', boardviews:'Boardviews', telegram:'Telegram', vendas:'Vendas', financeiro:'Financeiro', relatorios:'Relatórios'};
+const PERM_LABELS = {painel:'Painel', ordens:'Ordens de serviço', agenda:'Agenda de visitas', lembretes:'Lembretes preventivos', clientes:'Clientes', servicos:'Serviços', estoque:'Estoque', bios:'Banco de BIOS', boardviews:'Boardviews', telegram:'Telegram', vendas:'Vendas', financeiro:'Financeiro', relatorios:'Relatórios', emprestimos:'Peças emprestadas', feira:'Feira de usados'};
 const ROLE_LABELS = {admin:'Administrador', tecnico:'Técnico', atendimento:'Atendimento', financeiro:'Financeiro'};
 const ROLE_PRESETS_JS = {
   admin: Object.keys(PERM_LABELS),
-  tecnico: ['painel','ordens','agenda','lembretes','clientes','servicos','estoque','bios','boardviews'],
-  atendimento: ['painel','ordens','agenda','lembretes','clientes','vendas'],
+  tecnico: ['painel','ordens','agenda','lembretes','clientes','servicos','estoque','bios','boardviews','emprestimos','feira'],
+  atendimento: ['painel','ordens','agenda','lembretes','clientes','vendas','feira'],
   financeiro: ['painel','ordens','clientes','vendas','financeiro','relatorios']
 };
 function currentUser() { return DB.currentUser || {id:'admin', name:'Administrador', username:'admin', role:'admin', permissions:['*']}; }
@@ -716,6 +716,8 @@ function icon(name, size) {
     bios:'<rect x="7" y="7" width="10" height="10" rx="2"/><path d="M10 7V4M14 7V4M10 20v-3M14 20v-3M7 10H4M7 14H4M20 10h-3M20 14h-3"/><rect x="10.2" y="10.2" width="3.6" height="3.6" rx="1"/>',
     boardviews:'<rect x="4" y="4" width="16" height="16" rx="2"/><circle cx="9" cy="9" r="1.6"/><circle cx="15" cy="15" r="1.6"/><path d="M9 10.6V15h4.4M15 13.4V9h-4.4"/>',
     telegram:'<path d="M21 3 10.5 13.5M21 3l-6.8 18-3.7-7.5L3 9.8z"/>',
+    emprestimos:'<path d="M7 8h11l-3-3M17 16H6l3 3"/>',
+    feira:'<path d="M4 4h7l9 9-7 7-9-9z"/><circle cx="8.5" cy="8.5" r="1.6"/>',
     relatorios:'<path d="M4 20h16"/><rect x="6" y="11" width="3.4" height="9" rx="1"/><rect x="11" y="7" width="3.4" height="13" rx="1"/><rect x="16" y="14" width="3.4" height="6" rx="1"/>',
     logs:'<path d="M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M9 8h6M9 12h6M9 16h4"/>',
     config:'<path d="M4 7h8M18 7h2M4 12h2M12 12h8M4 17h10M20 17h0"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="12" r="2.2"/><circle cx="17" cy="17" r="2.2"/>'
@@ -1092,8 +1094,34 @@ function notificationGroups() {
         meta: 'aguardando'
       };
     });
+  const pixCaiu = (DB.finance || [])
+    .filter(f => f.mpPaymentId && f.paidDate && daysBetween(f.paidDate, hoje) <= 1)
+    .slice().sort((a, b) => b.id - a.id)
+    .map(f => ({
+      type: 'ordens', id: f.orderId || 0, icon: '💰',
+      title: `Pix caiu! ${money(f.amountCents)}${f.orderId ? ' · OS #' + f.orderId : ''}`,
+      detail: `${f.description || 'Pagamento Mercado Pago'} · baixa automática feita`,
+      meta: fmtDate(f.paidDate)
+    }));
+  const paradas = staleOrders().map(({o, days}) => ({
+    type: 'ordens', id: o.id, icon: '⏳',
+    title: `OS #${o.id} parada há ${days} dias · ${clientName(o.clientId)}`,
+    detail: `${[o.equipment, o.brandModel].filter(Boolean).join(' ') || 'Equipamento'} · ${STATUS[o.status] || o.status}`,
+    meta: `${days} dias`
+  }));
+  const emprestimos = (DB.loans || [])
+    .filter(l => l.status !== 'devolvido' && l.dueDate && l.dueDate < hoje)
+    .map(l => ({
+      type: 'emprestimos', id: l.id, icon: '🔁',
+      title: `Peça emprestada vencida: ${l.item || 'peça'}`,
+      detail: `Com ${l.who || '—'} · saiu em ${fmtDate(l.loanDate)} · devolver até ${fmtDate(l.dueDate)}`,
+      meta: 'vencida'
+    }));
   return [
     {key: 'suporte', title: '🖥️ Suporte remoto aguardando', items: suporte},
+    {key: 'pixcaiu', title: '💰 Pix caiu (Mercado Pago)', items: pixCaiu},
+    {key: 'paradas', title: '⏳ OS paradas', items: paradas},
+    {key: 'emprestimos', title: '🔁 Peças emprestadas vencidas', items: emprestimos},
     {key: 'aprovacoes', title: 'Aprovações de orçamento', items: aprovacoes},
     {key: 'lembretes', title: 'Lembretes de manutenção preventiva', items: lembretes},
     {key: 'visitas', title: 'Visitas de hoje', items: visitas},
@@ -1815,7 +1843,7 @@ async function doAuth(setup) {
 async function logout() { await api('/api/logout', {method: 'POST', body: '{}'}); location.reload(); }
 
 // ---------- Layout ----------
-const NAV = [['painel','🏠','Painel','#f97316'],['ordens','🧾','Ordens de serviço','#0b6fd6'],['agenda','📅','Agenda de visitas','#7c3aed'],['lembretes','🔔','Lembretes preventivos','#f59e0b'],['clientes','👥','Clientes','#db2777'],['servicos','🛠️','Serviços','#0d9488'],['estoque','📦','Estoque','#ea580c'],['bios','💾','Banco de BIOS','#6d28d9'],['boardviews','🧩','Boardviews','#059669'],['telegram','✈️','Telegram','#0284c7'],['vendas','🛒','Vendas','#7c3aed'],['financeiro','💰','Financeiro','#16a34a'],['relatorios','📊','Relatórios','#e11d48'],['logs','📜','Logs','#334155'],['config','⚙️','Configurações','#475569']];
+const NAV = [['painel','🏠','Painel','#f97316'],['ordens','🧾','Ordens de serviço','#0b6fd6'],['agenda','📅','Agenda de visitas','#7c3aed'],['lembretes','🔔','Lembretes preventivos','#f59e0b'],['clientes','👥','Clientes','#db2777'],['servicos','🛠️','Serviços','#0d9488'],['estoque','📦','Estoque','#ea580c'],['bios','💾','Banco de BIOS','#6d28d9'],['boardviews','🧩','Boardviews','#059669'],['telegram','✈️','Telegram','#0284c7'],['vendas','🛒','Vendas','#7c3aed'],['feira','🏷️','Feira de usados','#d97706'],['emprestimos','🔁','Peças emprestadas','#0f766e'],['financeiro','💰','Financeiro','#16a34a'],['relatorios','📊','Relatórios','#e11d48'],['logs','📜','Logs','#334155'],['config','⚙️','Configurações','#475569']];
 function iconSetOf() { const v = (DB.settings || {}).iconSet; return ICON_SETS.some(([id]) => id === v) ? v : 'colorido'; }
 function navIconHtml(set, pg, emoji, color) {
   if (set === 'emoji') return `<span class="nav-ic ic-emoji" aria-hidden="true">${emoji}</span>`;
@@ -1867,7 +1895,7 @@ function consumeNavEntry() {
 }
 function initNav() {
   const fromHash = String(location.hash || '').replace('#', '').split('/')[0];
-  const valid = ['painel','ordens','agenda','lembretes','clientes','servicos','estoque','bios','boardviews','telegram','vendas','financeiro','relatorios','logs','config'];
+  const valid = ['painel','ordens','agenda','lembretes','clientes','servicos','estoque','bios','boardviews','telegram','vendas','feira','emprestimos','financeiro','relatorios','logs','config'];
   page = valid.includes(fromHash) ? fromHash : 'painel';
   if (!canAccess(page)) page = 'painel';
   navStack = [page];
@@ -1943,7 +1971,7 @@ function goIaReports() {
 function scrollToId(id) { const el = document.getElementById(id); if (el) el.scrollIntoView({behavior: 'smooth', block: 'start'}); }
 function toggleMore() { const m = $('#more-menu'); if (m) m.classList.toggle('open'); }
 const BOTTOM_NAV = [['painel', 'painel', 'Painel'], ['ordens', 'os', 'OS'], ['vendas', 'vendas', 'Vendas'], ['financeiro', 'financeiro', 'Financeiro']];
-const MORE_NAV = [['agenda', 'Agenda de visitas'], ['lembretes', 'Lembretes preventivos'], ['clientes', 'Clientes'], ['servicos', 'Serviços'], ['estoque', 'Estoque'], ['bios', 'Banco de BIOS'], ['boardviews', 'Boardviews'], ['telegram', 'Telegram'], ['relatorios', 'Relatórios'], ['logs', 'Logs'], ['config', 'Configurações']];
+const MORE_NAV = [['agenda', 'Agenda de visitas'], ['lembretes', 'Lembretes preventivos'], ['clientes', 'Clientes'], ['servicos', 'Serviços'], ['estoque', 'Estoque'], ['bios', 'Banco de BIOS'], ['boardviews', 'Boardviews'], ['telegram', 'Telegram'], ['feira', 'Feira de usados'], ['emprestimos', 'Peças emprestadas'], ['relatorios', 'Relatórios'], ['logs', 'Logs'], ['config', 'Configurações']];
 // ---------- Foto de perfil do Rivaldo ----------
 // Guardada nas configurações (settings.profilePhoto, data URL pequena):
 // persiste no servidor/local, vai no backup e sincroniza. Sem foto
@@ -2060,7 +2088,7 @@ function moreUserCard() {
     </div>`;
 }
 function render() {
-  const titles = {painel: 'Painel da bancada', ordens: 'Ordens de serviço', agenda: 'Agenda de visitas', lembretes: 'Lembretes preventivos', clientes: 'Clientes', servicos: 'Serviços', estoque: 'Estoque', bios: 'Banco de BIOS', boardviews: 'Banco de Boardviews', telegram: 'Telegram', vendas: 'Vendas', financeiro: 'Financeiro', relatorios: 'Relatórios', logs: 'Logs do sistema', config: 'Configurações'};
+  const titles = {painel: 'Painel da bancada', ordens: 'Ordens de serviço', agenda: 'Agenda de visitas', lembretes: 'Lembretes preventivos', clientes: 'Clientes', servicos: 'Serviços', estoque: 'Estoque', bios: 'Banco de BIOS', boardviews: 'Banco de Boardviews', telegram: 'Telegram', vendas: 'Vendas', financeiro: 'Financeiro', feira: 'Feira de usados', emprestimos: 'Peças emprestadas', relatorios: 'Relatórios', logs: 'Logs do sistema', config: 'Configurações'};
   const inMore = MORE_NAV.some(([p]) => p === page);
   $('#app').innerHTML = `<div class="layout page-${page}">
     <aside class="sidebar"><button type="button" class="logo logo-btn" onclick="go('painel')" title="Ir para o painel">${logoImg()}<b>Landim<br>Informática</b><small>Ordens de Serviço</small>${versionBadge('version-side')}</button>
@@ -2091,7 +2119,7 @@ function render() {
   try { ensureWeather(false); } catch (e) {}
   try { ensureAssistantChat(); } catch (e) {}
   try {
-    ({painel: viewPainel, ordens: viewOrdens, agenda: viewAgenda, lembretes: viewLembretes, clientes: viewClientes, servicos: viewServicos, estoque: viewEstoque, bios: viewBios, boardviews: viewBoardviews, telegram: viewTelegram, vendas: viewVendas, financeiro: viewFinanceiro, relatorios: viewRelatorios, logs: viewLogs, config: viewConfig})[page]();
+    ({painel: viewPainel, ordens: viewOrdens, agenda: viewAgenda, lembretes: viewLembretes, clientes: viewClientes, servicos: viewServicos, estoque: viewEstoque, bios: viewBios, boardviews: viewBoardviews, telegram: viewTelegram, vendas: viewVendas, feira: viewFeira, emprestimos: viewEmprestimos, financeiro: viewFinanceiro, relatorios: viewRelatorios, logs: viewLogs, config: viewConfig})[page]();
   } catch (e) {
     const pg = $('#page');
     if (pg) pg.innerHTML = `<div class="card" style="text-align:center;padding:28px">
@@ -2364,6 +2392,7 @@ function viewPainel() {
         <button class="icon-btn danger-ic" title="Excluir" onclick="event.stopPropagation();delCol('finance',${f.id})">${icon('trash', 19)}</button>
       </span>
     </div>`).join('') : `<div class="card"${panelHideAttr('apagar')}><p class="muted">Nada a pagar em aberto. Graças a Deus! 🙏</p></div>`}
+  ${staleOrdersPanelHtml()}
   ${isAdmin() ? panelSyncMiniHtml() : ''}`;
 }
 function orderTable(list) {
@@ -3408,6 +3437,8 @@ function orderDetail(id) {
   ${portalSectionHtml(o)}
   ${remoteSupportSectionHtml(o)}
   ${signatureSectionHtml(o)}
+  ${benchToolsSectionHtml(o)}
+  ${mpSectionHtml(o)}
   <section class="od-card od-sec">
     <div class="od-sec-head"><h3>💻 Equipamento</h3></div>
     <div class="od-actions"><button type="button" class="btn small ghost" onclick="equipmentHistory(${o.id})">💻 Ficha do equipamento (${equipmentOrders(o).length} vez(es) na bancada)</button>
@@ -6143,7 +6174,8 @@ function viewRelatorios() {
     <p class="chart-note">Dias desde a abertura · atenção a partir de 7 dias</p>
     ${aging.map(({o, days}) =>
       barRow(`OS #${o.id} · ${esc(clientName(o.clientId))}`, days, maxAging,
-        `${days} dias${days >= 7 ? ' <span class="badge bad">atenção</span>' : ''}`, '', 'background:linear-gradient(90deg,#ea580c,#fbbf24)', `orderDetail(${o.id})`)).join('') || '<p class="muted">Nenhuma OS aberta.</p>'}</div>`;
+        `${days} dias${days >= 7 ? ' <span class="badge bad">atenção</span>' : ''}`, '', 'background:linear-gradient(90deg,#ea580c,#fbbf24)', `orderDetail(${o.id})`)).join('') || '<p class="muted">Nenhuma OS aberta.</p>'}</div>
+  ${defectRankingHtml()}`;
 }
 
 
@@ -6351,7 +6383,7 @@ function goThemeSection(sectionId) {
 }
 const CONFIG_TABS = [
   ['emitente', '🏢 Emitente'], ['empresa', '⚙️ Empresa'], ['temas', '🎨 Temas'], ['usuarios', '👥 Usuários'],
-  ['email', '✉️ E-mail'], ['whatsapp', '💬 WhatsApp'], ['ia', '✨ IA'],
+  ['email', '✉️ E-mail'], ['whatsapp', '💬 WhatsApp'], ['pagamentos', '◆ Pagamentos'], ['ia', '✨ IA'],
   ['backup', '💾 Backup'], ['sincronizacao', '🔄 Sincronização'], ['telegram', '✈️ Telegram'], ['sobre', 'ℹ️ Sobre']
 ];
 function configTabsHtml() {
@@ -6688,6 +6720,7 @@ function viewConfig() {
     <p class="rowflex" style="flex-wrap:wrap;margin-top:14px">
       <button class="btn big" onclick="saveMsgTemplatesPart('whatsapp')">Salvar mensagens de WhatsApp</button>
       <button class="btn ghost" onclick="restoreMsgTemplatesPart('whatsapp')">Restaurar padrão</button></p></div>`)}
+  ${configPanel('pagamentos', mpConfigCardHtml())}
   ${configPanel('ia', `  <div class="card" id="config-ia"><h3>✨ Inteligência Artificial — Google Gemini</h3>
     <p class="muted small">Com a chave da API do Google, os botões <b>✨ IA</b> corrigem e melhoram textos da OS (defeito, diagnóstico, solução, observações) e das mensagens de WhatsApp/e-mail, e geram texto a partir das suas anotações.
     A chave fica guardada <b>só no servidor</b>: ela não aparece na tela (só os 4 últimos caracteres) e <b>não vai no backup exportado</b>.</p>
@@ -8254,3 +8287,642 @@ function bvFind() {
     } catch (e) {}
   }, 30000);
 })();
+
+
+// ---------- 8 ideias da bancada (IA placa, checklist, calculadora, empréstimos, ranking, feira, OS parada) ----------
+// 1) IA lê foto da placa
+let placaPhotoData = '';
+let placaResultText = '';
+let placaOrderId = 0;
+function placaIaForm(orderId) {
+  placaOrderId = orderId || 0;
+  placaPhotoData = ''; placaResultText = '';
+  const o = placaOrderId ? DB.orders.find(x => x.id === placaOrderId) : null;
+  modal(`<h2>📷 IA: foto da placa</h2>
+  <p class="muted small">Tire ou escolha uma foto nítida da placa${o ? ` da OS #${o.id} (${esc([o.equipment, o.brandModel].filter(Boolean).join(' '))})` : ''}. A IA sugere defeitos prováveis e testes — <b>é sugestão, confira com medição</b> antes de trocar peça. A foto não fica guardada no servidor.</p>
+  ${DB.ia && DB.ia.configured ? '' : `<div class="ia-warn">⚠️ A IA ainda não está configurada. Cole a chave do Gemini em <button type="button" class="clickable-text" onclick="closeModal();goConfigIa()"><b>Configurações → IA ›</b></button></div>`}
+  <label class="btn big" style="display:block;text-align:center;cursor:pointer">📷 Tirar / escolher foto da placa
+    <input type="file" accept="image/*" capture="environment" style="display:none" onchange="placaPhotoPick(this)"></label>
+  <div id="placa-preview" style="margin-top:12px"></div>
+  <div id="placa-result" style="margin-top:12px"></div>
+  <p class="rowflex" style="flex-wrap:wrap;margin-top:14px">
+    <button class="btn big" id="placa-run" onclick="placaIaRun()" disabled>✨ Analisar foto</button>
+    ${o ? `<button class="btn ghost" id="placa-save" onclick="placaIaSave()" disabled>💾 Salvar análise na OS</button>` : ''}
+    <button class="btn ghost" onclick="placaOrderId ? orderDetail(placaOrderId) : closeModal()">Voltar</button>
+  </p>`);
+}
+function placaPhotoPick(input) {
+  const f = input.files && input.files[0]; if (!f) return;
+  const img = new Image();
+  img.onload = () => {
+    const c = document.createElement('canvas');
+    const scale = Math.min(1, 1280 / Math.max(img.width, img.height));
+    c.width = Math.round(img.width * scale); c.height = Math.round(img.height * scale);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    placaPhotoData = c.toDataURL('image/jpeg', 0.85);
+    const box = document.getElementById('placa-preview');
+    if (box) box.innerHTML = `<img src="${placaPhotoData}" alt="Foto da placa" style="width:100%;max-height:320px;object-fit:contain;border-radius:14px;border:1px solid var(--border)">`;
+    const btn = document.getElementById('placa-run'); if (btn) btn.disabled = false;
+    URL.revokeObjectURL(img.src);
+  };
+  img.onerror = () => notifyUser('Não consegui abrir essa foto. Tente outra.');
+  img.src = URL.createObjectURL(f);
+}
+async function placaIaRun() {
+  if (!placaPhotoData) return notifyUser('Escolha a foto da placa primeiro.');
+  const btn = document.getElementById('placa-run');
+  const box = document.getElementById('placa-result');
+  if (btn) { btn.disabled = true; btn.textContent = '✨ Analisando…'; }
+  if (box) box.innerHTML = '<p class="muted">A IA está olhando a placa…</p>';
+  const o = placaOrderId ? DB.orders.find(x => x.id === placaOrderId) : null;
+  try {
+    const r = await api('/api/ia/placa', {method: 'POST', body: JSON.stringify({
+      image: placaPhotoData,
+      context: o ? [o.equipment, o.brandModel, o.problem].filter(Boolean).join(' · ') : ''
+    })});
+    placaResultText = r.result || '';
+    if (box) box.innerHTML = `<div class="ia-report-text">${formatIaText(placaResultText)}</div>
+      <p class="muted small">⚠️ Sugestão da IA a partir da foto — confirme com medição na bancada antes de condenar peça.</p>`;
+    const save = document.getElementById('placa-save'); if (save) save.disabled = false;
+  } catch (e) {
+    if (box) box.innerHTML = `<div class="ia-warn">⚠️ ${esc(e.message)}</div>`;
+  }
+  if (btn) { btn.disabled = false; btn.textContent = '✨ Analisar de novo'; }
+}
+async function placaIaSave() {
+  const o = DB.orders.find(x => x.id === placaOrderId);
+  if (!o || !placaResultText) return;
+  const stamp = new Date().toLocaleString('pt-BR');
+  const note = `[IA foto da placa · ${stamp}]\n${placaResultText}\n(Conferir com medição.)`;
+  await api('/api/col/orders', {method: 'POST', body: JSON.stringify(Object.assign({}, o, {
+    diagnosis: (o.diagnosis ? o.diagnosis + '\n\n' : '') + note
+  }))});
+  await loadAll(); notifyUser('Análise salva no diagnóstico da OS! 📷✅'); orderDetail(o.id);
+}
+
+// 2) Teste de bancada guiado
+const BENCH_TEMPLATES = {
+  notebook: ['Fonte/carregador: tensão de saída conferida', 'Liga e dá imagem (tela interna)', 'Tela externa (HDMI/VGA) testada', 'Teclado: todas as teclas', 'Touchpad e botões', 'Wi-Fi e Bluetooth', 'USB: todas as portas', 'Áudio: alto-falante e fone', 'Webcam e microfone', 'Bateria: carrega e segura carga', 'SSD/HD: saúde e velocidade', 'Memória RAM: teste sem erro', 'Temperatura em uso (não superaquece)', 'Dobradiças e carcaça firmes'],
+  pc: ['Fonte: tensões conferidas (multímetro/testador)', 'Liga e dá vídeo', 'Memória RAM: teste sem erro', 'SSD/HD: saúde e velocidade', 'USB: todas as portas (frente e trás)', 'Rede cabeada / Wi-Fi', 'Áudio: saída e microfone', 'Ventoinhas girando sem ruído', 'Temperatura CPU/GPU em uso', 'Botões power/reset e LEDs do gabinete'],
+  celular: ['Liga e carrega', 'Tela: toque em toda a área, sem manchas', 'Botões físicos', 'Câmeras frontal e traseira', 'Áudio: alto-falante, auricular e microfone', 'Wi-Fi, Bluetooth e dados móveis', 'Sinal da operadora / chip', 'Sensores: proximidade, giroscópio, digital/face', 'Bateria: segura carga sem esquentar'],
+  impressora: ['Liga sem erro no painel', 'Puxa papel sem travar', 'Imprime página de teste limpa', 'Cores/preto sem falha', 'Scanner copia (se tiver)', 'Wi-Fi/USB conecta e imprime', 'Cabeça/cartucho sem vazamento'],
+  geral: ['Inspeção visual (oxidação, queimado, líquido)', 'Alimentação conferida', 'Liga e funciona a função principal', 'Conectores firmes, sem mau contato', 'Limpeza feita', 'Teste final com o cliente em mente']
+};
+function benchTypeOf(o) {
+  const t = String((o && o.equipment) || '').toLowerCase();
+  if (/notebook|laptop/.test(t)) return 'notebook';
+  if (/celular|smartphone|iphone|tablet/.test(t)) return 'celular';
+  if (/impressora|multifuncional/.test(t)) return 'impressora';
+  if (/pc|computador|desktop|gabinete/.test(t)) return 'pc';
+  return 'geral';
+}
+function benchCheckForm(orderId, type) {
+  const o = DB.orders.find(x => x.id === orderId); if (!o) return;
+  const saved = o.benchCheck || {};
+  const kind = type || saved.type || benchTypeOf(o);
+  const labels = BENCH_TEMPLATES[kind] || BENCH_TEMPLATES.geral;
+  const doneMap = {};
+  (saved.items || []).forEach(i => { doneMap[i.label] = i; });
+  modal(`<h2>✅ Teste de bancada — OS #${o.id}</h2>
+  <p class="muted small">${esc([o.equipment, o.brandModel].filter(Boolean).join(' '))} · marque o que já testou. Fica salvo na OS.</p>
+  <div class="rowflex" style="flex-wrap:wrap;margin:10px 0">
+    ${[['notebook','💻 Notebook'],['pc','🖥️ PC'],['celular','📱 Celular'],['impressora','🖨️ Impressora'],['geral','🔧 Geral']].map(([id, l]) =>
+      `<button class="btn small ${kind === id ? '' : 'ghost'}" onclick="benchCheckForm(${o.id},'${id}')">${l}</button>`).join('')}
+  </div>
+  <div class="bench-check-list">
+    ${labels.map((label, i) => `<label class="bench-check-item">
+      <input type="checkbox" id="bench-${i}" ${doneMap[label] && doneMap[label].done ? 'checked' : ''}>
+      <span>${esc(label)}</span></label>`).join('')}
+  </div>
+  ${field('benchNotes', 'Observações do teste', saved.notes || '')}
+  <p class="rowflex" style="flex-wrap:wrap;margin-top:14px">
+    <button class="btn big" onclick="benchCheckSave(${o.id},'${kind}')">💾 Salvar teste na OS</button>
+    <button class="btn ghost" onclick="orderDetail(${o.id})">Voltar</button>
+  </p>`);
+}
+async function benchCheckSave(orderId, kind) {
+  const o = DB.orders.find(x => x.id === orderId); if (!o) return;
+  const labels = BENCH_TEMPLATES[kind] || BENCH_TEMPLATES.geral;
+  const items = labels.map((label, i) => {
+    const el = document.getElementById('bench-' + i);
+    return {label, done: !!(el && el.checked)};
+  });
+  const benchCheck = {type: kind, items, notes: val('benchNotes'),
+    at: new Date().toISOString(), by: currentUser().name || currentUser().username};
+  await api('/api/col/orders', {method: 'POST', body: JSON.stringify(Object.assign({}, o, {benchCheck}))});
+  await loadAll();
+  const done = items.filter(i => i.done).length;
+  notifyUser(`Teste salvo na OS! ✅ ${done} de ${items.length} itens.`);
+  orderDetail(orderId);
+}
+
+// 3) Calculadora de orçamento com margem
+function calcOrcamentoForm(orderId) {
+  const o = orderId ? DB.orders.find(x => x.id === orderId) : null;
+  const saved = (o && o.calcOrcamento) || {};
+  const v = c => c ? (c / 100).toFixed(2).replace('.', ',') : '';
+  modal(`<h2>🧮 Calculadora de orçamento${o ? ` — OS #${o.id}` : ''}</h2>
+  <p class="muted small">Custo + peças + mão de obra, com sua margem por cima. ${o ? 'Ao aplicar, entra como item na OS.' : ''}</p>
+  <div class="form-grid">
+    ${field('calcPecas', 'Peças / custo (R$)', v(saved.pecasCents), 'text', 'inputmode="decimal" oninput="calcOrcamentoCalc()"')}
+    ${field('calcMao', 'Mão de obra (R$)', v(saved.maoCents), 'text', 'inputmode="decimal" oninput="calcOrcamentoCalc()"')}
+    ${field('calcOutros', 'Outros custos (R$)', v(saved.outrosCents), 'text', 'inputmode="decimal" oninput="calcOrcamentoCalc()"')}
+    ${field('calcMargem', 'Margem (%)', saved.margem != null ? saved.margem : 30, 'number', 'min="0" max="500" oninput="calcOrcamentoCalc()"')}
+  </div>
+  <div id="calc-result" style="margin-top:14px"></div>
+  <p class="rowflex" style="flex-wrap:wrap;margin-top:14px">
+    ${o ? `<button class="btn big" onclick="calcOrcamentoApply(${o.id})">✅ Aplicar na OS</button>` : ''}
+    <button class="btn ghost" onclick="${o ? `orderDetail(${o.id})` : 'closeModal()'}">Voltar</button>
+  </p>`);
+  calcOrcamentoCalc();
+}
+function calcOrcamentoValues() {
+  const pecas = cents(val('calcPecas')), mao = cents(val('calcMao')), outros = cents(val('calcOutros'));
+  const margem = Math.max(0, Math.min(500, parseFloat(String(val('calcMargem')).replace(',', '.')) || 0));
+  const base = pecas + mao + outros;
+  const price = Math.round(base * (1 + margem / 100));
+  return {pecasCents: pecas, maoCents: mao, outrosCents: outros, margem, baseCents: base, priceCents: price, lucroCents: price - pecas - outros};
+}
+function calcOrcamentoCalc() {
+  const box = document.getElementById('calc-result'); if (!box) return;
+  const c = calcOrcamentoValues();
+  box.innerHTML = `<div class="calc-box">
+    <div><small>Custo total</small><b>${money(c.baseCents)}</b></div>
+    <div><small>Margem ${c.margem}%</small><b>+ ${money(c.priceCents - c.baseCents)}</b></div>
+    <div class="calc-price"><small>Preço pro cliente</small><b>${money(c.priceCents)}</b></div>
+    <div><small>Seu ganho (mão de obra + margem)</small><b>${money(c.lucroCents)}</b></div>
+  </div>`;
+}
+async function calcOrcamentoApply(orderId) {
+  const o = DB.orders.find(x => x.id === orderId); if (!o) return;
+  const c = calcOrcamentoValues();
+  if (!c.priceCents) return notifyUser('Preencha os valores primeiro.');
+  const items = (o.items || []).filter(i => !i.calc);
+  items.push({kind: 'servico', refId: null, calc: true,
+    name: `Serviço completo (peças ${money(c.pecasCents)} + mão de obra ${money(c.maoCents)}${c.outrosCents ? ' + outros ' + money(c.outrosCents) : ''})`,
+    qty: 1, unitCents: c.priceCents});
+  await api('/api/col/orders', {method: 'POST', body: JSON.stringify(Object.assign({}, o, {items, calcOrcamento: c}))});
+  await loadAll(); notifyUser(`Orçamento de ${money(c.priceCents)} aplicado na OS! 🧮✅`); orderDetail(orderId);
+}
+
+// Seção na OS juntando 1, 2, 3 e o aviso da assinatura pelo link (6)
+function benchToolsSectionHtml(o) {
+  const bc = o.benchCheck;
+  const done = bc && bc.items ? bc.items.filter(i => i.done).length : 0;
+  const total = bc && bc.items ? bc.items.length : 0;
+  return `<section class="od-card od-sec">
+    <div class="od-sec-head"><h3>🧰 Ferramentas da bancada</h3></div>
+    ${bc ? `<p class="muted small">✅ Teste de bancada: <b>${done} de ${total}</b> itens${bc.at ? ' · ' + new Date(bc.at).toLocaleString('pt-BR') : ''}${bc.notes ? '<br>' + esc(bc.notes) : ''}</p>` : ''}
+    ${o.calcOrcamento && o.calcOrcamento.priceCents ? `<p class="muted small">🧮 Último cálculo: <b>${money(o.calcOrcamento.priceCents)}</b> (margem ${o.calcOrcamento.margem}%)</p>` : ''}
+    <p class="muted small">✍️ O cliente também pode assinar pelo link do portal, no celular dele — a assinatura cai aqui na OS.</p>
+    <div class="od-actions">
+      <button class="btn small" onclick="placaIaForm(${o.id})">📷 IA: foto da placa</button>
+      <button class="btn small" onclick="benchCheckForm(${o.id})">✅ Teste de bancada</button>
+      <button class="btn small" onclick="calcOrcamentoForm(${o.id})">🧮 Calculadora de orçamento</button>
+    </div>
+  </section>`;
+}
+
+// 4) Peças emprestadas / teste
+let loanFilter = 'abertos';
+function loanDays(l) { return l.loanDate ? Math.max(0, daysBetween(l.loanDate, l.returnedDate || today())) : 0; }
+function viewEmprestimos() {
+  const loans = (DB.loans || []).slice().sort((a, b) =>
+    (a.status === 'devolvido') - (b.status === 'devolvido') || String(a.dueDate || '9999').localeCompare(String(b.dueDate || '9999')) || b.id - a.id);
+  const abertos = loans.filter(l => l.status !== 'devolvido');
+  const vencidos = abertos.filter(l => l.dueDate && l.dueDate < today());
+  const shown = loanFilter === 'abertos' ? abertos : loanFilter === 'vencidos' ? vencidos : loans;
+  $('#page').innerHTML = `
+  <div class="card"><div class="rowflex" style="flex-wrap:wrap">
+    <button class="btn big" onclick="loanForm()">＋ Emprestar peça</button>
+    ${[['abertos', `Emprestadas (${abertos.length})`], ['vencidos', `Vencidas (${vencidos.length})`], ['todas', 'Todas']].map(([id, l]) =>
+      `<button class="btn small ${loanFilter === id ? '' : 'ghost'}" onclick="loanFilter='${id}';render()">${l}</button>`).join('')}
+  </div><p class="muted small" style="margin:8px 0 0">Peça que saiu pra teste ou empréstimo: quem pegou, quando e quando devolve.</p></div>
+  ${shown.length ? shown.map(l => {
+    const late = l.status !== 'devolvido' && l.dueDate && l.dueDate < today();
+    return `<div class="card loan-card">
+      <div class="loan-main">
+        <b>🔁 ${esc(l.item || 'Peça')}</b>
+        <span class="badge ${l.status === 'devolvido' ? 'ok' : late ? 'bad' : 'warn'}">${l.status === 'devolvido' ? 'Devolvida ✅' : late ? 'Vencida ⚠️' : 'Emprestada'}</span>
+        <p class="muted small" style="margin:6px 0 0">
+          Com <b>${esc(l.who || '—')}</b>${l.orderId ? ` · OS #${l.orderId}` : ''}<br>
+          Saiu em ${fmtDate(l.loanDate)} · ${loanDays(l)} dia(s) fora${l.dueDate ? ` · devolver até <b>${fmtDate(l.dueDate)}</b>` : ''}${l.returnedDate ? `<br>Devolvida em ${fmtDate(l.returnedDate)}` : ''}
+          ${l.notes ? `<br>${esc(l.notes)}` : ''}
+        </p>
+      </div>
+      <div class="od-actions">
+        ${l.status !== 'devolvido' ? `<button class="btn small" onclick="loanReturn(${l.id})">✅ Devolveu</button>
+        <button class="btn small btn-whats" onclick="loanWhats(${l.id})">${icon('whatsapp',16)}<span>Cobrar</span></button>` : ''}
+        <button class="btn small ghost" onclick="loanForm(${l.id})">✏️ Editar</button>
+        <button class="btn small ghost" onclick="loanDelete(${l.id})">🗑️</button>
+      </div>
+    </div>`;
+  }).join('') : '<div class="card" style="text-align:center;padding:28px"><div style="font-size:38px">🔁</div><h3>Nenhuma peça aqui</h3><p class="muted">Emprestou uma fonte, memória ou placa pra teste? Registre pra não perder.</p></div>'}`;
+}
+function loanForm(id) {
+  const l = id ? (DB.loans || []).find(x => x.id === id) : null;
+  modal(`<h2>🔁 ${l ? 'Editar empréstimo' : 'Emprestar peça'}</h2>
+  <div class="form-grid">
+    ${field('loanItem', 'Peça *', l ? l.item : '')}
+    ${field('loanWho', 'Quem pegou *', l ? l.who : '')}
+    <div><label>Cliente (opcional, pro WhatsApp)</label><select id="f-loanClient">
+      <option value="">— nenhum —</option>
+      ${DB.clients.map(c => `<option value="${c.id}" ${l && l.clientId === c.id ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}
+    </select></div>
+    ${field('loanOrder', 'OS nº (opcional)', l && l.orderId ? l.orderId : '', 'number')}
+    ${field('loanDate', 'Data que saiu', l ? l.loanDate : today(), 'date')}
+    ${field('loanDue', 'Devolver até', l ? l.dueDate : addDays(today(), 7), 'date')}
+  </div>
+  ${field('loanNotes', 'Observação', l ? l.notes : '')}
+  <p class="rowflex" style="flex-wrap:wrap;margin-top:14px">
+    <button class="btn big" onclick="loanSave(${id || 0})">💾 Salvar</button>
+    <button class="btn ghost" onclick="closeModal()">Cancelar</button>
+  </p>`);
+}
+async function loanSave(id) {
+  const old = id ? (DB.loans || []).find(x => x.id === id) : null;
+  const item = val('loanItem'), who = val('loanWho');
+  if (!item || !who) return notifyUser('Preencha a peça e quem pegou.');
+  const rec = Object.assign({}, old || {}, {
+    id: id || undefined, item, who,
+    clientId: parseInt(val('loanClient'), 10) || null,
+    orderId: parseInt(val('loanOrder'), 10) || null,
+    loanDate: val('loanDate') || today(), dueDate: val('loanDue'),
+    notes: val('loanNotes'),
+    status: old && old.status === 'devolvido' ? 'devolvido' : 'emprestado',
+    returnedDate: old ? (old.returnedDate || '') : ''
+  });
+  await api('/api/col/loans', {method: 'POST', body: JSON.stringify(rec)});
+  closeModal(); await loadAll(); render(); notifyUser('Empréstimo registrado! 🔁');
+}
+async function loanReturn(id) {
+  const l = (DB.loans || []).find(x => x.id === id); if (!l) return;
+  await api('/api/col/loans', {method: 'POST', body: JSON.stringify(Object.assign({}, l, {status: 'devolvido', returnedDate: today()}))});
+  await loadAll(); render(); notifyUser('Peça devolvida, registrado! ✅');
+}
+async function loanDelete(id) {
+  if (!await askConfirm('Excluir este registro de empréstimo?')) return;
+  await api('/api/col/loans/' + id, {method: 'DELETE'});
+  await loadAll(); render();
+}
+function loanWhats(id) {
+  const l = (DB.loans || []).find(x => x.id === id); if (!l) return;
+  const c = l.clientId ? DB.clients.find(x => x.id === l.clientId) : null;
+  const text = `Olá, ${l.who}! Tudo bem? Passando pra lembrar da peça emprestada aqui da loja: ${l.item} (saiu em ${fmtDate(l.loanDate)}${l.dueDate ? ', combinado devolver até ' + fmtDate(l.dueDate) : ''}). Consegue trazer de volta? Obrigado! 🙏`;
+  if (c && c.phone) window.open(whatsLink(c.phone, text), '_blank');
+  else window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank');
+}
+
+// 7) Feira de usados
+let feiraFilter = 'disponivel';
+let feiraPhotoData = null;
+function viewFeira() {
+  const items = (DB.used_items || []).slice().sort((a, b) => b.id - a.id);
+  const shown = feiraFilter === 'todos' ? items : items.filter(i => (i.status || 'disponivel') === feiraFilter);
+  const count = st => items.filter(i => (i.status || 'disponivel') === st).length;
+  $('#page').innerHTML = `
+  <div class="card"><div class="rowflex" style="flex-wrap:wrap">
+    <button class="btn big" onclick="feiraForm()">＋ Anunciar usado</button>
+    ${[['disponivel', `Disponíveis (${count('disponivel')})`], ['reservado', `Reservados (${count('reservado')})`], ['vendido', `Vendidos (${count('vendido')})`], ['todos', 'Todos']].map(([id, l]) =>
+      `<button class="btn small ${feiraFilter === id ? '' : 'ghost'}" onclick="feiraFilter='${id}';render()">${l}</button>`).join('')}
+  </div><p class="muted small" style="margin:8px 0 0">Catálogo de usados da loja: foto, preço e compartilhar no WhatsApp.</p></div>
+  ${shown.length ? `<div class="feira-grid">${shown.map(i => `
+    <div class="card feira-card">
+      ${i.photo ? `<img class="feira-photo" src="${esc(i.photo)}" alt="${esc(i.name)}" onclick="enlargePhoto('${esc(i.photo)}','${esc(i.name)}')">` : '<div class="feira-photo feira-noimg">🏷️</div>'}
+      <b>${esc(i.name)}</b>
+      <span class="badge ${i.status === 'vendido' ? 'ok' : i.status === 'reservado' ? 'warn' : ''}">${{disponivel: 'Disponível', reservado: 'Reservado', vendido: 'Vendido ✅'}[i.status || 'disponivel']}</span>
+      <div class="feira-price">${money(i.priceCents)}</div>
+      ${i.description ? `<p class="muted small">${esc(i.description)}</p>` : ''}
+      <div class="od-actions">
+        <button class="btn small btn-whats" onclick="feiraWhats(${i.id})">${icon('whatsapp',16)}<span>Compartilhar</span></button>
+        <button class="btn small ghost" onclick="feiraCopy(${i.id})">📋 Copiar anúncio</button>
+        ${i.status !== 'vendido' ? `<button class="btn small" onclick="feiraStatus(${i.id},'vendido')">✅ Vendeu</button>` : ''}
+        ${i.status === 'disponivel' ? `<button class="btn small ghost" onclick="feiraStatus(${i.id},'reservado')">Reservar</button>` : ''}
+        ${i.status === 'reservado' ? `<button class="btn small ghost" onclick="feiraStatus(${i.id},'disponivel')">Liberar</button>` : ''}
+        <button class="btn small ghost" onclick="feiraForm(${i.id})">✏️</button>
+        <button class="btn small ghost" onclick="feiraDelete(${i.id})">🗑️</button>
+      </div>
+    </div>`).join('')}</div>`
+  : '<div class="card" style="text-align:center;padding:28px"><div style="font-size:38px">🏷️</div><h3>Nada na feira ainda</h3><p class="muted">Anuncie aquele notebook/PC usado revisado e compartilhe no WhatsApp.</p></div>'}`;
+}
+function feiraForm(id) {
+  const i = id ? (DB.used_items || []).find(x => x.id === id) : null;
+  feiraPhotoData = i ? (i.photo || '') : '';
+  modal(`<h2>🏷️ ${i ? 'Editar anúncio' : 'Anunciar usado'}</h2>
+  <div class="form-grid">
+    ${field('feiraName', 'Nome do produto *', i ? i.name : '')}
+    ${field('feiraPrice', 'Preço (R$)', i && i.priceCents ? (i.priceCents / 100).toFixed(2).replace('.', ',') : '', 'text', 'inputmode="decimal"')}
+  </div>
+  <div><label>Descrição</label><textarea id="f-feiraDesc" rows="3" placeholder="Estado, configuração, garantia da loja…">${esc(i ? i.description : '')}</textarea></div>
+  <label class="btn" style="display:block;text-align:center;cursor:pointer;margin-top:12px">📷 Foto do produto
+    <input type="file" accept="image/*" style="display:none" onchange="feiraPhotoPick(this)"></label>
+  <div id="feira-preview" style="margin-top:10px">${feiraPhotoData ? `<img src="${esc(feiraPhotoData)}" style="width:100%;max-height:240px;object-fit:contain;border-radius:14px">` : ''}</div>
+  <p class="rowflex" style="flex-wrap:wrap;margin-top:14px">
+    <button class="btn big" onclick="feiraSave(${id || 0})">💾 Salvar anúncio</button>
+    <button class="btn ghost" onclick="closeModal()">Cancelar</button>
+  </p>`);
+}
+function feiraPhotoPick(input) {
+  const f = input.files && input.files[0]; if (!f) return;
+  const img = new Image();
+  img.onload = () => {
+    const c = document.createElement('canvas');
+    const scale = Math.min(1, 800 / Math.max(img.width, img.height));
+    c.width = Math.round(img.width * scale); c.height = Math.round(img.height * scale);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    feiraPhotoData = c.toDataURL('image/jpeg', 0.82);
+    const box = document.getElementById('feira-preview');
+    if (box) box.innerHTML = `<img src="${feiraPhotoData}" style="width:100%;max-height:240px;object-fit:contain;border-radius:14px">`;
+    URL.revokeObjectURL(img.src);
+  };
+  img.src = URL.createObjectURL(f);
+}
+async function feiraSave(id) {
+  const old = id ? (DB.used_items || []).find(x => x.id === id) : null;
+  const name = val('feiraName');
+  if (!name) return notifyUser('Dê um nome ao produto.');
+  const rec = Object.assign({}, old || {}, {
+    id: id || undefined, name,
+    priceCents: cents(val('feiraPrice')),
+    description: val('feiraDesc'),
+    photo: feiraPhotoData || '',
+    status: old ? (old.status || 'disponivel') : 'disponivel'
+  });
+  await api('/api/col/used_items', {method: 'POST', body: JSON.stringify(rec)});
+  closeModal(); await loadAll(); render(); notifyUser('Anúncio salvo na feira! 🏷️');
+}
+async function feiraStatus(id, status) {
+  const i = (DB.used_items || []).find(x => x.id === id); if (!i) return;
+  await api('/api/col/used_items', {method: 'POST', body: JSON.stringify(Object.assign({}, i, {status}))});
+  await loadAll(); render();
+  notifyUser(status === 'vendido' ? 'Vendido! 🎉' : status === 'reservado' ? 'Reservado.' : 'Liberado pra venda.');
+}
+async function feiraDelete(id) {
+  if (!await askConfirm('Excluir este anúncio da feira?')) return;
+  await api('/api/col/used_items/' + id, {method: 'DELETE'});
+  await loadAll(); render();
+}
+function feiraText(i) {
+  const loja = (DB.settings && DB.settings.companyName) || 'Landim Informática';
+  return `🏷️ *${i.name}*\n💰 ${money(i.priceCents)}${i.description ? `\n${i.description}` : ''}\n\nRevisado aqui na ${loja}. Chama no WhatsApp pra garantir o seu! 🔧`;
+}
+function feiraWhats(id) {
+  const i = (DB.used_items || []).find(x => x.id === id); if (!i) return;
+  window.open('https://wa.me/?text=' + encodeURIComponent(feiraText(i)), '_blank');
+}
+async function feiraCopy(id) {
+  const i = (DB.used_items || []).find(x => x.id === id); if (!i) return;
+  try { await navigator.clipboard.writeText(feiraText(i)); notifyUser('Anúncio copiado! 📋 Cole onde quiser.'); }
+  catch (e) { notifyUser(feiraText(i)); }
+}
+
+// 5) Ranking de defeitos mais comuns
+const DEFECT_CATS = [
+  ['Não liga / sem energia', /não liga|nao liga|sem energia|morto|não acende|nao acende|fonte queimada/],
+  ['Tela / imagem', /tela|display|imagem|vídeo|video|monitor|trincad|quebrad.*tela/],
+  ['Lentidão / travando', /lento|lentidão|lentidao|travando(?! papel)|demora pra ligar/],
+  ['Superaquecimento', /esquent|superaquec|desligando|temperatura|pasta térmica|pasta termica/],
+  ['Vírus / sistema', /vírus|virus|malware|propaganda|formatar|windows|sistema corrompido|tela azul/],
+  ['Bateria / carregamento', /bateria|carreg|não carrega|nao carrega/],
+  ['Teclado / touchpad / mouse', /teclado|touchpad|mouse|tecla/],
+  ['HD/SSD / armazenamento', /\bhd\b|ssd|disco|armazenamento|setores/],
+  ['Rede / Wi-Fi', /wi-?fi|rede|internet|sem conexão|sem conexao/],
+  ['Áudio', /áudio|audio|som|alto-falante|fone/],
+  ['Placa-mãe / eletrônica', /placa|curto|bios|componente|capacitor|mosfet|oxida/],
+  ['Impressora', /impressora|imprime|papel|cartucho|toner/]
+];
+function defectRanking() {
+  const cutoff = reportCutoff();
+  const map = {};
+  let total = 0;
+  DB.orders.filter(o => (o.openedDate || '') >= cutoff).forEach(o => {
+    const text = String([o.problem, o.diagnosis].filter(Boolean).join(' ')).toLowerCase()
+      .normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    const raw = String([o.problem, o.diagnosis].filter(Boolean).join(' ')).toLowerCase();
+    let found = false;
+    DEFECT_CATS.forEach(([label, re]) => {
+      if (re.test(raw) || re.test(text)) { map[label] = (map[label] || 0) + 1; found = true; }
+    });
+    if (!found && (o.problem || o.diagnosis)) map['Outros'] = (map['Outros'] || 0) + 1;
+    if (o.problem || o.diagnosis) total++;
+  });
+  return {rows: Object.entries(map).sort((a, b) => b[1] - a[1]), total};
+}
+function defectRankingHtml() {
+  const {rows, total} = defectRanking();
+  const max = Math.max(1, ...rows.map(r => r[1]));
+  return `<div class="card" id="report-defects"><h3>🏆 Ranking de defeitos mais comuns</h3>
+    <p class="chart-note">A partir do defeito relatado + diagnóstico das OS · ${reportPeriodLabel()} · base: ${total} OS com defeito descrito</p>
+    ${rows.length ? rows.map(([label, n]) =>
+      barRow(esc(label), n, max, `${n} OS${total ? ' · ' + Math.round(n / total * 100) + '%' : ''}`, '', 'background:linear-gradient(90deg,#e11d48,#fb7185)')).join('')
+    : '<p class="muted">Ainda sem defeitos descritos nas OS deste período. Descreva o defeito na abertura que o ranking nasce sozinho.</p>'}
+  </div>`;
+}
+
+// 8) OS parada há muitos dias
+function staleDays() {
+  const v = parseInt((DB.settings || {}).staleOrderDays, 10);
+  return Math.max(1, Math.min(90, v || 7));
+}
+function staleOrders() {
+  const limite = staleDays();
+  return DB.orders
+    .filter(o => OPEN_STATUS.includes(o.status) && o.openedDate && daysBetween(o.openedDate, today()) >= limite)
+    .map(o => ({o, days: daysBetween(o.openedDate, today())}))
+    .sort((a, b) => b.days - a.days);
+}
+async function setStaleDays(v) {
+  const days = Math.max(1, Math.min(90, parseInt(v, 10) || 7));
+  const st = Object.assign({}, DB.settings, {staleOrderDays: days});
+  await api('/api/settings', {method: 'POST', body: JSON.stringify(st)});
+  DB.settings = st;
+  notifyUser(`Alerta de OS parada: a partir de ${days} dia(s). ⏳`);
+  render();
+}
+function staleOrdersPanelHtml() {
+  const rows = staleOrders();
+  if (!rows.length) return '';
+  return `<div class="card stale-card">
+    <div class="rowflex" style="flex-wrap:wrap;justify-content:space-between">
+      <h3 style="margin:0">⏳ OS paradas há ${staleDays()}+ dias (${rows.length})</h3>
+      ${isAdmin() ? `<label class="muted small">Alertar a partir de
+        <select onchange="setStaleDays(this.value)" style="width:auto;display:inline-block;padding:6px 8px">
+          ${[3, 5, 7, 10, 15, 30].map(d => `<option value="${d}" ${staleDays() === d ? 'selected' : ''}>${d} dias</option>`).join('')}
+        </select></label>` : ''}
+    </div>
+    ${rows.slice(0, 6).map(({o, days}) => `<button type="button" class="stale-row" onclick="orderDetail(${o.id})">
+      <span><b>OS #${o.id}</b> · ${esc(clientName(o.clientId))}<br><small class="muted">${esc([o.equipment, o.brandModel].filter(Boolean).join(' '))} · ${STATUS[o.status] || o.status}</small></span>
+      <span class="badge bad">${days} dias</span></button>`).join('')}
+    ${rows.length > 6 ? `<button class="btn small ghost" onclick="goOrders('')">Ver todas as OS ›</button>` : ''}
+  </div>`;
+}
+
+
+// ---------- Mercado Pago (Pix automático, link cartão, fechamento) ----------
+let mpPollTimer = null;
+function mpConfigured() { return !!(DB.mp && DB.mp.configured); }
+function mpSectionHtml(o) {
+  const falta = Math.max(0, orderTotal(o) - orderPaid(o));
+  const pendPix = (o.mpPayments || []).filter(x => x.kind === 'pix' && x.status !== 'approved').slice(-1)[0];
+  const pendLink = (o.mpPayments || []).filter(x => x.kind === 'link' && x.status !== 'approved').slice(-1)[0];
+  const approved = (o.mpPayments || []).filter(x => x.status === 'approved');
+  return `<section class="od-card od-sec">
+    <div class="od-sec-head"><h3>◆ Mercado Pago</h3></div>
+    ${!mpConfigured()
+      ? `<p class="muted small">Pix automático, link de cartão até 12x e baixa automática. Cole seu Access Token em
+         <button type="button" class="clickable-text" onclick="closeModal();goConfigTab('pagamentos')"><b>Configurações → Pagamentos ›</b></button>
+         (fica só dentro do sistema). Sem isso, o Pix manual continua como hoje.</p>`
+      : falta <= 0
+        ? `<p class="muted small">✅ OS paga${approved.length ? ' · ' + approved.map(x => money(x.amountCents)).join(' + ') + ' confirmado(s) no Mercado Pago' : ''}.</p>`
+        : `<p class="muted small">Falta <b>${money(falta)}</b>. Gere o Pix automático (QR + baixa sozinha quando cair) ou o link de cartão até 12x pro cliente.</p>
+    ${pendPix && pendPix.qrCodeBase64 ? `<div style="text-align:center;margin:10px 0">
+      <img src="data:image/png;base64,${esc(pendPix.qrCodeBase64)}" alt="QR Code Pix Mercado Pago" style="width:min(240px,80%);background:#fff;border-radius:16px;padding:10px">
+      <p class="muted small">Pix de ${money(pendPix.amountCents)} aguardando — a tela confere sozinha e avisa quando cair. 💰</p>
+      ${pendPix.qrCode ? `<p><button class="btn small ghost" onclick="mpCopyPix('${esc(pendPix.id)}')">📋 Copiar Pix copia e cola</button></p>` : ''}
+    </div>` : ''}
+    ${pendLink && pendLink.initPoint ? `<p class="muted small">💳 Link cartão de ${money(pendLink.amountCents)}:
+      <a href="${esc(pendLink.initPoint)}" target="_blank" rel="noopener">abrir link</a>
+      <button class="btn small ghost" onclick="mpCopyLink('${esc(pendLink.id)}')">📋 Copiar</button>
+      <button class="btn small btn-whats" onclick="mpWhatsLink(${o.id},'${esc(pendLink.id)}')">${icon('whatsapp',16)}<span>Mandar no WhatsApp</span></button></p>` : ''}
+    <div class="od-actions">
+      <button class="btn small" onclick="mpGenerate(${o.id},'pix')">◆ Gerar Pix automático</button>
+      <button class="btn small" onclick="mpGenerate(${o.id},'link')">💳 Link cartão até 12x</button>
+      <button class="btn small ghost" onclick="mpCheck(${o.id},true)">🔄 Conferir pagamento</button>
+    </div>
+    <div id="mp-status-${o.id}"></div>`}
+  </section>`;
+}
+function mpFindPayment(id) {
+  for (const o of DB.orders) {
+    const x = (o.mpPayments || []).find(p => String(p.id) === String(id));
+    if (x) return x;
+  }
+  return null;
+}
+async function mpCopyPix(id) {
+  const x = mpFindPayment(id); if (!x || !x.qrCode) return;
+  try { await navigator.clipboard.writeText(x.qrCode); notifyUser('Pix copia e cola copiado! 📋'); }
+  catch (e) { notifyUser(x.qrCode); }
+}
+async function mpCopyLink(id) {
+  const x = mpFindPayment(id); if (!x || !x.initPoint) return;
+  try { await navigator.clipboard.writeText(x.initPoint); notifyUser('Link de pagamento copiado! 📋'); }
+  catch (e) { notifyUser(x.initPoint); }
+}
+function mpWhatsLink(orderId, paymentId) {
+  const o = DB.orders.find(x => x.id === orderId);
+  const x = mpFindPayment(paymentId);
+  if (!o || !x) return;
+  const c = DB.clients.find(v => v.id === o.clientId);
+  const text = `Olá, ${clientName(o.clientId)}! Segue o link para pagar a OS #${o.id} (${money(x.amountCents)}) no cartão em até 12x pelo Mercado Pago: ${x.initPoint}`;
+  if (c && c.phone) window.open(whatsLink(c.phone, text), '_blank');
+  else window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank');
+}
+async function mpGenerate(orderId, kind) {
+  try {
+    notifyUser(kind === 'pix' ? 'Gerando Pix no Mercado Pago…' : 'Criando link de pagamento…');
+    await api('/api/mp/' + kind, {method: 'POST', body: JSON.stringify({orderId})});
+    await loadAll(); orderDetail(orderId);
+    notifyUser(kind === 'pix' ? 'Pix gerado! Mostre o QR Code pro cliente. ◆' : 'Link criado! Mande pro cliente. 💳');
+    if (kind === 'pix') mpStartPoll(orderId);
+  } catch (e) { notifyUser(e.message); }
+}
+function mpStartPoll(orderId) {
+  if (mpPollTimer) clearInterval(mpPollTimer);
+  let tries = 0;
+  mpPollTimer = setInterval(async () => {
+    tries++;
+    if (tries > 60 || !document.getElementById('mp-status-' + orderId)) {
+      clearInterval(mpPollTimer); mpPollTimer = null; return;
+    }
+    try {
+      const r = await api('/api/mp/check', {method: 'POST', body: JSON.stringify({orderId})});
+      if (r.approved) {
+        clearInterval(mpPollTimer); mpPollTimer = null;
+        await loadAll(); orderDetail(orderId);
+        notifyUser('Pix caiu! 💰 Baixa feita automaticamente na OS.');
+      }
+    } catch (e) { /* tenta de novo no próximo ciclo */ }
+  }, 5000);
+}
+async function mpCheck(orderId, manual) {
+  try {
+    const r = await api('/api/mp/check', {method: 'POST', body: JSON.stringify({orderId})});
+    await loadAll(); orderDetail(orderId);
+    if (r.approved) notifyUser('Pagamento confirmado e baixado! 💰✅');
+    else if (manual) notifyUser('Ainda não caiu. Assim que o cliente pagar, a baixa é automática. ⏳');
+  } catch (e) { notifyUser(e.message); }
+}
+function mpConfigCardHtml() {
+  const mp = DB.mp || {};
+  return `<div class="card" id="config-pagamentos"><h3>◆ Mercado Pago</h3>
+  <p class="muted small">Pix automático com QR Code e <b>baixa automática da OS</b> quando o pagamento confirma,
+  <b>link de pagamento no cartão em até 12x</b>, aviso quando o Pix cai e <b>fechamento do dia</b> conferindo sistema × Mercado Pago.</p>
+  <p class="muted small">Cole aqui o <b>Access Token</b> da sua conta Mercado Pago
+  (mercadopago.com.br → Seu negócio → Configurações → Credenciais de produção).
+  Ele fica <b>só dentro do sistema</b> (servidor/PC): não aparece na tela depois de salvo, não vai para backup,
+  não sincroniza e nunca deve ser mandado por chat/WhatsApp. Sem token, o Pix manual continua como hoje.</p>
+  ${mp.configured ? `<p>✅ <b>Conectado</b> · token ${esc(mp.maskedToken)}</p>` : '<p class="muted">Ainda não configurado.</p>'}
+  <div class="form-grid">
+    <div><label>Access Token do Mercado Pago</label>
+      <input id="f-mpToken" type="password" autocomplete="off" placeholder="${mp.configured ? 'Cole um novo para trocar' : 'APP_USR-...'}"></div>
+  </div>
+  <p class="rowflex" style="flex-wrap:wrap">
+    <button class="btn big" onclick="mpSaveToken()">💾 Salvar token</button>
+    ${mp.configured ? `<button class="btn" onclick="mpTestToken()">🔌 Testar conexão</button>
+    <button class="btn ghost" onclick="mpClearToken()">Remover token</button>` : ''}
+  </p>
+  <div id="mp-test-result"></div>
+  <h4>Webhook (baixa automática)</h4>
+  <p class="muted small">Na nuvem, a baixa acontece sozinha pelo webhook. Se o Mercado Pago pedir um endereço de notificação, use:<br>
+  <b>${esc(location.origin)}/api/mp/webhook</b>
+  <button class="btn small ghost" onclick="navigator.clipboard&&navigator.clipboard.writeText(location.origin+'/api/mp/webhook');notifyUser('Endereço do webhook copiado! 📋')">📋 Copiar</button><br>
+  No programa local (sem endereço público), use o botão <b>🔄 Conferir pagamento</b> na OS — a tela também confere sozinha enquanto o QR Code está aberto.</p>
+  <h4>📅 Fechamento do dia</h4>
+  <p class="muted small">Confere o que caiu hoje no Mercado Pago contra o que foi baixado no sistema.</p>
+  <p><button class="btn" onclick="mpFechamento()">📅 Conferir fechamento de hoje</button></p>
+  <div id="mp-fechamento"></div>
+  </div>`;
+}
+async function mpSaveToken() {
+  const token = val('mpToken');
+  if (!token) return notifyUser('Cole o Access Token primeiro.');
+  await api('/api/mp/config', {method: 'POST', body: JSON.stringify({accessToken: token})});
+  await loadAll(); configTab = 'pagamentos'; render();
+  notifyUser('Token salvo dentro do sistema! ◆ Agora teste a conexão.');
+}
+async function mpClearToken() {
+  if (!await askConfirm('Remover o Access Token? O Pix volta a ser manual.')) return;
+  await api('/api/mp/config', {method: 'POST', body: JSON.stringify({clearToken: true})});
+  await loadAll(); configTab = 'pagamentos'; render();
+}
+async function mpTestToken() {
+  const box = document.getElementById('mp-test-result');
+  if (box) box.innerHTML = '<p class="muted">Testando…</p>';
+  try {
+    const r = await api('/api/mp/test', {method: 'POST', body: '{}'});
+    if (box) box.innerHTML = `<p>✅ Conectado${r.nickname ? ' como <b>' + esc(r.nickname) + '</b>' : ''}${r.email ? ' · ' + esc(r.email) : ''}. Pix automático liberado! ◆</p>`;
+  } catch (e) {
+    if (box) box.innerHTML = `<div class="ia-warn">⚠️ ${esc(e.message)}</div>`;
+  }
+}
+async function mpFechamento() {
+  const box = document.getElementById('mp-fechamento');
+  if (box) box.innerHTML = '<p class="muted">Conferindo o dia…</p>';
+  try {
+    const r = await api('/api/mp/fechamento');
+    const f = r.fechamento;
+    const diff = f.diffCents;
+    if (box) box.innerHTML = `<div class="calc-box">
+      <div><small>No sistema hoje</small><b>${money(f.sistemaTotalCents)}</b><br><span class="muted small">${f.sistemaCount} pagamento(s) baixado(s)</span></div>
+      <div><small>No Mercado Pago hoje</small><b>${f.mpTotalCents == null ? '—' : money(f.mpTotalCents)}</b><br><span class="muted small">${f.mpCount == null ? (f.mpError || 'sem token') : f.mpCount + ' aprovado(s)'}</span></div>
+      <div class="calc-price"><small>Diferença</small><b>${diff == null ? '—' : money(diff)}</b><br>
+        <span class="muted small">${diff === 0 ? '✅ Fechou certinho!' : diff == null ? 'Configure o token para conferir.' : '⚠️ Confira os pendentes abaixo.'}</span></div>
+    </div>
+    ${f.items.length ? `<table style="margin-top:12px"><tr><th>OS</th><th>Descrição</th><th>Forma</th><th>Valor</th></tr>
+      ${f.items.map(i => `<tr><td>#${i.orderId || '—'}</td><td>${esc(i.description)}</td><td>${esc(i.method || '')}</td><td><b>${money(i.amountCents)}</b></td></tr>`).join('')}</table>` : '<p class="muted small">Nenhum pagamento Mercado Pago baixado hoje ainda.</p>'}
+    ${f.pendentes.length ? `<p class="muted small">⏳ Pendentes gerados hoje: ${f.pendentes.map(p => `OS #${p.orderId} ${p.kind === 'pix' ? 'Pix' : 'link'} ${money(p.amountCents)}`).join(' · ')}</p>` : ''}`;
+  } catch (e) {
+    if (box) box.innerHTML = `<div class="ia-warn">⚠️ ${esc(e.message)}</div>`;
+  }
+}
