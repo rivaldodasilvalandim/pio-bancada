@@ -1,6 +1,0 @@
-Coloque aqui o APK do seu aplicativo Android com o nome Pio-Bancada.apk
-(public/Pio-Bancada.apk). Aí o botão "Baixar aplicativo Android (APK)" e o
-QR Code de Configurações -> Sobre passam a baixar esse arquivo.
-Ou, se o APK estiver publicado em outro endereço, cole a URL no campo
-"Link do APK" da mesma tela. No iPhone/iPad, use Safari -> Compartilhar ->
-Adicionar a Tela de Inicio.
