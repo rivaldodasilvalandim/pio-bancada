@@ -5,10 +5,10 @@ const money = c => 'R$ ' + ((c || 0) / 100).toLocaleString('pt-BR', {minimumFrac
 const cents = v => Math.round(parseFloat(String(v || '0').replace(/\./g, '').replace(',', '.')) * 100) || 0;
 const fmtDate = d => d ? String(d).slice(0, 10).split('-').reverse().join('/') : '—';
 const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
-let DB = {settings: {}, clients: [], services: [], products: [], orders: [], sales: [], finance: [], stock_moves: [], visits: [], reminders: [], bios: [], boardviews: [], loans: [], used_items: [], lastBackup: null, mp: {configured: false, maskedToken: ''}, ia: {configured: false, model: 'gemini-3.5-flash', maskedKey: ''}, sync: {url: 'http://SEU-SERVIDOR:8080', configured: false, maskedToken: '', auto: false, time: '22:30', lastSync: null}, demo: {present: false, total: 0, counts: {}}, telegram: {configuredApi: false, connected: false, login: {state: 'idle'}}, email: {configured: false}, currentUser: null, users: [], cloudSync: {url: 'http://SEU-SERVIDOR', configured: false, maskedToken: '', auto: false, intervalMin: 15, lastSync: null}};
+let DB = {settings: {}, clients: [], services: [], products: [], orders: [], sales: [], finance: [], stock_moves: [], visits: [], reminders: [], bios: [], boardviews: [], loans: [], used_items: [], contracts: [], tasks: [], time_entries: [], chat_messages: [], coupons: [], returns: [], budgets: [], lastBackup: null, mp: {configured: false, maskedToken: ''}, ia: {configured: false, model: 'gemini-3.5-flash', maskedKey: ''}, sync: {url: 'http://SEU-SERVIDOR:8080', configured: false, maskedToken: '', auto: false, time: '22:30', lastSync: null}, demo: {present: false, total: 0, counts: {}}, telegram: {configuredApi: false, connected: false, login: {state: 'idle'}}, email: {configured: false}, currentUser: null, users: [], cloudSync: {url: 'http://SEU-SERVIDOR', configured: false, maskedToken: '', auto: false, intervalMin: 15, lastSync: null}};
 let page = 'painel';
-const APP_VERSION_DEFAULT = '3.0';
-function appVersion() { const v = String((DB.settings && DB.settings.appVersion) || APP_VERSION_DEFAULT).trim(); return (!v || v === '2.1') ? APP_VERSION_DEFAULT : v; }
+const APP_VERSION_DEFAULT = '3.1';
+function appVersion() { const v = String((DB.settings && DB.settings.appVersion) || APP_VERSION_DEFAULT).trim(); return (!v || v === '2.1' || v === '3.0') ? APP_VERSION_DEFAULT : v; }
 function versionBadge(cls) { return `<span class="app-version ${cls||''}" title="Versão do Pio-Bancada">Pio-Bancada v${esc(appVersion())}</span>`; }
 
 // ---------- Caixas próprias do Pio-Bancada (sem caixa do navegador) ----------
@@ -659,13 +659,13 @@ if (window.matchMedia) {
 }
 
 // ---------- Usuários e permissões ----------
-const PERM_LABELS = {painel:'Painel', ordens:'Ordens de serviço', agenda:'Agenda de visitas', lembretes:'Lembretes preventivos', clientes:'Clientes', servicos:'Serviços', estoque:'Estoque', bios:'Banco de BIOS', boardviews:'Boardviews', telegram:'Telegram', vendas:'Vendas', financeiro:'Financeiro', relatorios:'Relatórios', emprestimos:'Peças emprestadas', feira:'Feira de usados'};
+const PERM_LABELS = {painel:'Painel', ordens:'Ordens de serviço', agenda:'Agenda de visitas', lembretes:'Lembretes preventivos', clientes:'Clientes', servicos:'Serviços', estoque:'Estoque', bios:'Banco de BIOS', boardviews:'Boardviews', telegram:'Telegram', vendas:'Vendas', financeiro:'Financeiro', relatorios:'Relatórios', emprestimos:'Peças emprestadas', feira:'Feira de usados', equipe:'Equipe', contratos:'Contratos', marketing:'Marketing'};
 const ROLE_LABELS = {admin:'Administrador', tecnico:'Técnico', atendimento:'Atendimento', financeiro:'Financeiro'};
 const ROLE_PRESETS_JS = {
   admin: Object.keys(PERM_LABELS),
-  tecnico: ['painel','ordens','agenda','lembretes','clientes','servicos','estoque','bios','boardviews','emprestimos','feira'],
-  atendimento: ['painel','ordens','agenda','lembretes','clientes','vendas','feira'],
-  financeiro: ['painel','ordens','clientes','vendas','financeiro','relatorios']
+  tecnico: ['painel','ordens','agenda','lembretes','clientes','servicos','estoque','bios','boardviews','emprestimos','feira','equipe'],
+  atendimento: ['painel','ordens','agenda','lembretes','clientes','vendas','feira','marketing','equipe'],
+  financeiro: ['painel','ordens','clientes','vendas','financeiro','relatorios','contratos']
 };
 function currentUser() { return DB.currentUser || {id:'admin', name:'Administrador', username:'admin', role:'admin', permissions:['*']}; }
 function isAdmin() { return currentUser().role === 'admin'; }
@@ -673,6 +673,7 @@ function canAccess(pg) {
   if (pg === 'config' || pg === 'logs') return isAdmin();
   const u = currentUser();
   if (u.role === 'admin') return true;
+  if (pg === 'gestao') return Array.isArray(u.permissions) && u.permissions.some(x => ['equipe','contratos','marketing','financeiro'].includes(x));
   return Array.isArray(u.permissions) && u.permissions.includes(pg);
 }
 function logoImg(size) {
@@ -1843,7 +1844,7 @@ async function doAuth(setup) {
 async function logout() { await api('/api/logout', {method: 'POST', body: '{}'}); location.reload(); }
 
 // ---------- Layout ----------
-const NAV = [['painel','🏠','Painel','#f97316'],['ordens','🧾','Ordens de serviço','#0b6fd6'],['agenda','📅','Agenda de visitas','#7c3aed'],['lembretes','🔔','Lembretes preventivos','#f59e0b'],['clientes','👥','Clientes','#db2777'],['servicos','🛠️','Serviços','#0d9488'],['estoque','📦','Estoque','#ea580c'],['bios','💾','Banco de BIOS','#6d28d9'],['boardviews','🧩','Boardviews','#059669'],['telegram','✈️','Telegram','#0284c7'],['vendas','🛒','Vendas','#7c3aed'],['feira','🏷️','Feira de usados','#d97706'],['emprestimos','🔁','Peças emprestadas','#0f766e'],['financeiro','💰','Financeiro','#16a34a'],['relatorios','📊','Relatórios','#e11d48'],['logs','📜','Logs','#334155'],['config','⚙️','Configurações','#475569']];
+const NAV = [['painel','🏠','Painel','#f97316'],['ordens','🧾','Ordens de serviço','#0b6fd6'],['agenda','📅','Agenda de visitas','#7c3aed'],['lembretes','🔔','Lembretes preventivos','#f59e0b'],['clientes','👥','Clientes','#db2777'],['servicos','🛠️','Serviços','#0d9488'],['estoque','📦','Estoque','#ea580c'],['bios','💾','Banco de BIOS','#6d28d9'],['boardviews','🧩','Boardviews','#059669'],['telegram','✈️','Telegram','#0284c7'],['vendas','🛒','Vendas','#7c3aed'],['feira','🏷️','Feira de usados','#d97706'],['emprestimos','🔁','Peças emprestadas','#0f766e'],['financeiro','💰','Financeiro','#16a34a'],['gestao','✨','Gestão v3.1','#9333ea'],['relatorios','📊','Relatórios','#e11d48'],['logs','📜','Logs','#334155'],['config','⚙️','Configurações','#475569']];
 function iconSetOf() { const v = (DB.settings || {}).iconSet; return ICON_SETS.some(([id]) => id === v) ? v : 'colorido'; }
 function navIconHtml(set, pg, emoji, color) {
   if (set === 'emoji') return `<span class="nav-ic ic-emoji" aria-hidden="true">${emoji}</span>`;
@@ -1895,7 +1896,7 @@ function consumeNavEntry() {
 }
 function initNav() {
   const fromHash = String(location.hash || '').replace('#', '').split('/')[0];
-  const valid = ['painel','ordens','agenda','lembretes','clientes','servicos','estoque','bios','boardviews','telegram','vendas','feira','emprestimos','financeiro','relatorios','logs','config'];
+  const valid = ['painel','ordens','agenda','lembretes','clientes','servicos','estoque','bios','boardviews','telegram','vendas','feira','emprestimos','financeiro','gestao','relatorios','logs','config'];
   page = valid.includes(fromHash) ? fromHash : 'painel';
   if (!canAccess(page)) page = 'painel';
   navStack = [page];
@@ -1971,7 +1972,7 @@ function goIaReports() {
 function scrollToId(id) { const el = document.getElementById(id); if (el) el.scrollIntoView({behavior: 'smooth', block: 'start'}); }
 function toggleMore() { const m = $('#more-menu'); if (m) m.classList.toggle('open'); }
 const BOTTOM_NAV = [['painel', 'painel', 'Painel'], ['ordens', 'os', 'OS'], ['vendas', 'vendas', 'Vendas'], ['financeiro', 'financeiro', 'Financeiro']];
-const MORE_NAV = [['agenda', 'Agenda de visitas'], ['lembretes', 'Lembretes preventivos'], ['clientes', 'Clientes'], ['servicos', 'Serviços'], ['estoque', 'Estoque'], ['bios', 'Banco de BIOS'], ['boardviews', 'Boardviews'], ['telegram', 'Telegram'], ['feira', 'Feira de usados'], ['emprestimos', 'Peças emprestadas'], ['relatorios', 'Relatórios'], ['logs', 'Logs'], ['config', 'Configurações']];
+const MORE_NAV = [['agenda', 'Agenda de visitas'], ['lembretes', 'Lembretes preventivos'], ['clientes', 'Clientes'], ['servicos', 'Serviços'], ['estoque', 'Estoque'], ['bios', 'Banco de BIOS'], ['boardviews', 'Boardviews'], ['telegram', 'Telegram'], ['feira', 'Feira de usados'], ['emprestimos', 'Peças emprestadas'], ['gestao', 'Gestão v3.1'], ['relatorios', 'Relatórios'], ['logs', 'Logs'], ['config', 'Configurações']];
 // ---------- Foto de perfil do Rivaldo ----------
 // Guardada nas configurações (settings.profilePhoto, data URL pequena):
 // persiste no servidor/local, vai no backup e sincroniza. Sem foto
@@ -2088,7 +2089,7 @@ function moreUserCard() {
     </div>`;
 }
 function render() {
-  const titles = {painel: 'Painel da bancada', ordens: 'Ordens de serviço', agenda: 'Agenda de visitas', lembretes: 'Lembretes preventivos', clientes: 'Clientes', servicos: 'Serviços', estoque: 'Estoque', bios: 'Banco de BIOS', boardviews: 'Banco de Boardviews', telegram: 'Telegram', vendas: 'Vendas', financeiro: 'Financeiro', feira: 'Feira de usados', emprestimos: 'Peças emprestadas', relatorios: 'Relatórios', logs: 'Logs do sistema', config: 'Configurações'};
+  const titles = {painel: 'Painel da bancada', ordens: 'Ordens de serviço', agenda: 'Agenda de visitas', lembretes: 'Lembretes preventivos', clientes: 'Clientes', servicos: 'Serviços', estoque: 'Estoque', bios: 'Banco de BIOS', boardviews: 'Banco de Boardviews', telegram: 'Telegram', vendas: 'Vendas', financeiro: 'Financeiro', gestao: 'Gestão v3.1', feira: 'Feira de usados', emprestimos: 'Peças emprestadas', relatorios: 'Relatórios', logs: 'Logs do sistema', config: 'Configurações'};
   const inMore = MORE_NAV.some(([p]) => p === page);
   $('#app').innerHTML = `<div class="layout page-${page}">
     <aside class="sidebar"><button type="button" class="logo logo-btn" onclick="go('painel')" title="Ir para o painel">${logoImg()}<b>Landim<br>Informática</b><small>Ordens de Serviço</small>${versionBadge('version-side')}</button>
@@ -2119,7 +2120,7 @@ function render() {
   try { ensureWeather(false); } catch (e) {}
   try { ensureAssistantChat(); } catch (e) {}
   try {
-    ({painel: viewPainel, ordens: viewOrdens, agenda: viewAgenda, lembretes: viewLembretes, clientes: viewClientes, servicos: viewServicos, estoque: viewEstoque, bios: viewBios, boardviews: viewBoardviews, telegram: viewTelegram, vendas: viewVendas, feira: viewFeira, emprestimos: viewEmprestimos, financeiro: viewFinanceiro, relatorios: viewRelatorios, logs: viewLogs, config: viewConfig})[page]();
+    ({painel: viewPainel, ordens: viewOrdens, agenda: viewAgenda, lembretes: viewLembretes, clientes: viewClientes, servicos: viewServicos, estoque: viewEstoque, bios: viewBios, boardviews: viewBoardviews, telegram: viewTelegram, vendas: viewVendas, feira: viewFeira, emprestimos: viewEmprestimos, financeiro: viewFinanceiro, gestao: viewGestao, relatorios: viewRelatorios, logs: viewLogs, config: viewConfig})[page]();
   } catch (e) {
     const pg = $('#page');
     if (pg) pg.innerHTML = `<div class="card" style="text-align:center;padding:28px">
@@ -5028,7 +5029,7 @@ function clientForm(id) {
     <div id="cnpj-info" class="small muted">CNPJ: busca automática dos dados da empresa. CPF: confere os dígitos (a Receita não libera nome por CPF em consulta pública).</div>
     <div id="cadastro-ia-area" style="margin-top:6px"></div></div>
     ${field('name', 'Nome / razão social', c.name)}${field('phone', 'Telefone / WhatsApp', c.phone)}
-    ${field('email', 'E-mail', c.email)}${field('address', 'Endereço', c.address)}
+    ${field('email', 'E-mail', c.email)}${field('address', 'Endereço', c.address)}${field('birthday', 'Aniversário (MM-DD)', c.birthday)}
   </div><label>Observações</label><textarea id="f-notes" rows="2">${esc(c.notes || '')}</textarea>
   <p class="rowflex" style="margin-top:16px"><button class="btn big" onclick="saveClient(${id || 0})">Salvar</button>
   ${id ? `<button class="btn danger" onclick="delCol('clients',${id})">Excluir</button>` : ''}
@@ -5180,7 +5181,7 @@ function acceptIaCadastro() {
 }
 async function saveClient(id) {
   if (!val('name')) return notifyUser('Informe o nome do cliente.');
-  const saved = await api('/api/col/clients', {method: 'POST', body: JSON.stringify({id: id || undefined, name: val('name'), document: val('document'), phone: val('phone'), email: val('email'), address: val('address'), notes: val('notes'), photoUrl: draftClientPhoto})});
+  const saved = await api('/api/col/clients', {method: 'POST', body: JSON.stringify({id: id || undefined, name: val('name'), document: val('document'), phone: val('phone'), email: val('email'), address: val('address'), birthday: val('birthday'), notes: val('notes'), photoUrl: draftClientPhoto})});
   if (clientFromOrder) {
     clientFromOrder = false;
     await loadAll();
@@ -8925,4 +8926,215 @@ async function mpFechamento() {
   } catch (e) {
     if (box) box.innerHTML = `<div class="ia-warn">⚠️ ${esc(e.message)}</div>`;
   }
+}
+
+// ---------- v3.1 Gestão: financeiro+, setores e extras ----------
+let gestaoTab = 'financeiro';
+const v31 = {
+  fin: () => DB.finance || [], orders: () => DB.orders || [],
+  scope: f => f.scope || 'loja',
+  month: () => today().slice(0, 7),
+  wa: (phone, text) => window.open(phone ? whatsLink(phone, text) : 'https://wa.me/?text=' + encodeURIComponent(text), '_blank'),
+  copy: async t => { try { await navigator.clipboard.writeText(t); notifyUser('Copiado! 📋'); } catch (e) { notifyUser(t); } },
+  save: async (col, rec) => { await api('/api/col/' + col, {method: 'POST', body: JSON.stringify(rec)}); await loadAll(); render(); },
+  del: async (col, id) => { if (!await askConfirm('Excluir este registro?')) return; await api('/api/col/' + col + '/' + id, {method: 'DELETE'}); await loadAll(); render(); },
+  card: (title, body) => `<div class="card"><h3>${title}</h3>${body}</div>`,
+  empty: t => `<p class="muted">${t}</p>`
+};
+function gestaoTabs() {
+  return [['financeiro','💰 Financeiro+'],['clientes','👥 Clientes'],['estoque','📦 Estoque'],['bancada','🔧 Bancada'],['vendas','🛒 Vendas'],['equipe','🧑‍🤝‍🧑 Equipe'],['marketing','📣 Marketing'],['extras','✨ Extras']]
+    .map(([id,l]) => `<button class="btn small ${gestaoTab===id?'':'ghost'}" onclick="gestaoTab='${id}';render()">${l}</button>`).join(' ');
+}
+function viewGestao() {
+  const fn = {financeiro: gestaoFinanceiro, clientes: gestaoClientes, estoque: gestaoEstoque, bancada: gestaoBancada, vendas: gestaoVendas, equipe: gestaoEquipe, marketing: gestaoMarketing, extras: gestaoExtras}[gestaoTab] || gestaoFinanceiro;
+  $('#page').innerHTML = `<div class="card"><div class="rowflex" style="flex-wrap:wrap">${gestaoTabs()}</div>
+  <p class="muted small">Pio-Bancada v3.1 — tudo num lugar só, claro e escuro, PC e celular.</p></div>` + fn();
+}
+function gestaoFinanceiro() {
+  const mes = v31.month(), fin = v31.fin();
+  const pagar = fin.filter(f => f.kind === 'despesa' && !f.paidDate).sort((a,b) => String(a.dueDate).localeCompare(String(b.dueDate)));
+  const venc = pagar.filter(f => f.dueDate && f.dueDate <= addDays(today(), 7));
+  const prevRec = fin.filter(f => f.kind === 'receita' && !f.paidDate && (f.dueDate||'').startsWith(mes)).reduce((s,f)=>s+f.amountCents,0);
+  const prevPag = fin.filter(f => f.kind === 'despesa' && !f.paidDate && (f.dueDate||'').startsWith(mes)).reduce((s,f)=>s+f.amountCents,0);
+  const pagoMes = fin.filter(f => (f.paidDate||'').startsWith(mes));
+  const entradas = pagoMes.filter(f=>f.kind==='receita').reduce((s,f)=>s+f.amountCents,0);
+  const saidas = pagoMes.filter(f=>f.kind==='despesa').reduce((s,f)=>s+f.amountCents,0);
+  const goal = (DB.settings && DB.settings.monthlyGoalCents) || 0;
+  const pct = goal ? Math.min(100, Math.round(entradas / goal * 100)) : 0;
+  const loja = pagoMes.filter(f=>v31.scope(f)==='loja').reduce((s,f)=>s+(f.kind==='receita'?f.amountCents:-f.amountCents),0);
+  const pessoal = pagoMes.filter(f=>v31.scope(f)==='pessoal').reduce((s,f)=>s+(f.kind==='receita'?f.amountCents:-f.amountCents),0);
+  const hourRate = (DB.settings && DB.settings.hourRateCents) || 5000;
+  const commPct = (DB.settings && DB.settings.commissionPercent) || 0;
+  const osLucro = v31.orders().filter(o=>o.status==='entregue').slice(-10).reverse().map(o => {
+    const total = orderTotal(o);
+    const custoPecas = (o.items||[]).filter(i=>i.kind==='produto').reduce((s,i)=>{ const p=(DB.products||[]).find(x=>x.id===i.refId); return s + i.qty * ((p&&p.costCents)||0); },0);
+    const custoTempo = Math.round(((o.techMinutes||0)/60) * hourRate);
+    return {o,total,custo:custoPecas+custoTempo,lucro:total-custoPecas-custoTempo};
+  });
+  const comissoes = {};
+  v31.orders().filter(o=>o.status==='entregue' && o.technician).forEach(o=>{ comissoes[o.technician]=(comissoes[o.technician]||0)+Math.round(orderTotal(o)*commPct/100); });
+  const devendo = fin.filter(f=>f.kind==='receita' && !f.paidDate && f.dueDate && f.dueDate < today());
+  const cats = {};
+  pagoMes.forEach(f=>{ const k=(f.kind==='receita'?'+ ':'− ')+(f.category||'Outros'); cats[k]=(cats[k]||0)+f.amountCents; });
+  return `
+  ${v31.card('⏰ Contas a pagar — vencimento', venc.length ? venc.map(f=>`<p>${f.dueDate<today()?'🔴':'🟡'} <b>${esc(f.description)}</b> · ${money(f.amountCents)} · vence ${fmtDate(f.dueDate)} <button class="btn small ghost" onclick="v31Scope(${f.id})">${v31.scope(f)==='loja'?'🏪 Loja':'🏠 Pessoal'}</button></p>`).join('') : v31.empty('Nada vencendo nos próximos 7 dias. ✅'))}
+  ${v31.card('📈 Fluxo de caixa previsto do mês', `<p>A receber previsto: <b>${money(prevRec)}</b> · A pagar previsto: <b>${money(prevPag)}</b> · Previsto: <b>${money(prevRec-prevPag)}</b></p>
+    <p>Meta de faturamento: <b>${money(entradas)}</b> de <b>${money(goal)}</b> (${pct}%)</p>
+    <div style="height:14px;background:var(--border,#e5e7eb);border-radius:99px;overflow:hidden"><div style="height:100%;width:${pct}%;background:linear-gradient(90deg,#0b6fd6,#19c2e6)"></div></div>
+    <p class="rowflex" style="flex-wrap:wrap;margin-top:10px"><input id="f-goal" placeholder="Meta do mês R$" inputmode="decimal"> <button class="btn small" onclick="v31Goal()">Salvar meta</button></p>`)}
+  ${v31.card('🧾 DRE simples do mês + loja/pessoal', `<p>Entradas ${money(entradas)} − Saídas ${money(saidas)} = <b>${money(entradas-saidas)}</b></p>
+    <p>🏪 Loja: <b>${money(loja)}</b> · 🏠 Pessoal: <b>${money(pessoal)}</b></p>
+    ${Object.entries(cats).map(([k,v])=>`<p class="muted small">${esc(k)}: ${money(v)}</p>`).join('')}`)}
+  ${v31.card('🔧 Custo e lucro real por OS entregue', osLucro.length ? osLucro.map(x=>`<p>OS #${x.o.id} ${esc(x.o.equipment||'')} · total ${money(x.total)} − custo ${money(x.custo)} = <b>${money(x.lucro)}</b>
+    <button class="btn small ghost" onclick="v31OsCost(${x.o.id})">⏱️ tempo/técnico</button></p>`).join('') : v31.empty('Nenhuma OS entregue ainda.'))}
+  ${v31.card('🏆 Comissão de técnico ('+commPct+'%)', (Object.entries(comissoes).map(([k,v])=>`<p>${esc(k)}: <b>${money(v)}</b></p>`).join('') || v31.empty('Informe o técnico na OS (botão tempo/técnico) e o % abaixo.')) +
+    `<p class="rowflex" style="flex-wrap:wrap"><input id="f-comm" placeholder="% comissão" inputmode="decimal"> <input id="f-hour" placeholder="Hora técnica R$" inputmode="decimal"> <button class="btn small" onclick="v31Rates()">Salvar</button></p>`)}
+  ${v31.card('📲 Cobrança de cliente devendo', devendo.length ? devendo.map(f=>{ const c=(DB.clients||[]).find(x=>x.id===f.clientId); return `<p><b>${esc(c?c.name:f.description)}</b> · ${money(f.amountCents)} · venceu ${fmtDate(f.dueDate)} <button class="btn small btn-whats" onclick="v31Cobrar(${f.id})">WhatsApp pronto</button></p>`; }).join('') : v31.empty('Ninguém devendo vencido. ✅'))}`;
+}
+async function v31Settings(patch) { DB.settings = Object.assign({}, DB.settings || {}, patch); await api('/api/settings', {method:'POST', body: JSON.stringify(DB.settings)}); await loadAll(); render(); notifyUser('Salvo! ✅'); }
+function v31Goal() { v31Settings({monthlyGoalCents: cents(val('goal'))}); }
+function v31Rates() { v31Settings({commissionPercent: parseFloat(String(val('comm')).replace(',','.'))||0, hourRateCents: cents(val('hour')) || 5000}); }
+async function v31Scope(id) { const f = v31.fin().find(x=>x.id===id); if (f) await v31.save('finance', Object.assign({}, f, {scope: v31.scope(f)==='loja'?'pessoal':'loja'})); }
+function v31Cobrar(id) { const f=v31.fin().find(x=>x.id===id); const c=(DB.clients||[]).find(x=>x.id===(f&&f.clientId));
+  v31.wa(c&&c.phone, `Olá, ${c?c.name:''}! Tudo bem? Passando pra lembrar do valor em aberto aqui na loja: ${money(f.amountCents)} (${f.description}, venceu em ${fmtDate(f.dueDate)}). Pode pagar no Pix ou passar aqui. Obrigado! 🙏`); }
+function v31OsCost(id) { const o=v31.orders().find(x=>x.id===id);
+  modal(`<h2>⏱️ Tempo e técnico — OS #${id}</h2><div class="form-grid">
+  ${field('osTech','Técnico',o.technician||'')}${field('osMin','Minutos de bancada',o.techMinutes||'','number')}</div>
+  <p class="rowflex" style="margin-top:14px"><button class="btn big" onclick="v31OsCostSave(${id})">💾 Salvar</button><button class="btn ghost" onclick="closeModal()">Cancelar</button></p>`); }
+async function v31OsCostSave(id) { const o=v31.orders().find(x=>x.id===id); closeModal();
+  await v31.save('orders', Object.assign({}, o, {technician: val('osTech'), techMinutes: parseInt(val('osMin'),10)||0})); }
+
+function gestaoClientes() {
+  const hoje = today(), mmdd = hoje.slice(5), em7 = addDays(hoje,7).slice(5);
+  const aniv = (DB.clients||[]).filter(c=>c.birthday && ((c.birthday>=mmdd && c.birthday<=em7) || (em7<mmdd && (c.birthday>=mmdd||c.birthday<=em7))));
+  const last = {}; v31.orders().forEach(o=>{ if(o.clientId && (!last[o.clientId] || o.openedDate>last[o.clientId])) last[o.clientId]=o.openedDate; });
+  const sumidos = (DB.clients||[]).filter(c=>last[c.id] && daysBetween(last[c.id], hoje) > 90);
+  const google = (DB.settings && DB.settings.googleReviewUrl) || '';
+  return `
+  ${v31.card('🎂 Aniversários próximos', aniv.length ? aniv.map(c=>`<p><b>${esc(c.name)}</b> · ${esc(c.birthday.split('-').reverse().join('/'))} <button class="btn small btn-whats" onclick="v31.wa('${esc(c.phone||'')}','Parabéns, ${esc(c.name)}! 🎂 A equipe da loja deseja muita saúde e felicidade!')">Parabenizar</button></p>`).join('') : v31.empty('Nenhum aniversário nos próximos 7 dias. Cadastre o aniversário (MM-DD) no cliente.'))}
+  ${v31.card('👋 Cliente sumido (+90 dias)', sumidos.length ? sumidos.map(c=>`<p><b>${esc(c.name)}</b> · última OS ${fmtDate(last[c.id])} <button class="btn small btn-whats" onclick="v31.wa('${esc(c.phone||'')}','Olá, ${esc(c.name)}! Sentimos sua falta aqui na loja. Precisando de manutenção, limpeza ou upgrade, chama a gente! 🔧')">Chamar</button></p>`).join('') : v31.empty('Nenhum cliente sumido. ✅'))}
+  ${v31.card('⭐ Avaliação no Google', `<p class="rowflex" style="flex-wrap:wrap"><input id="f-google" placeholder="Link de avaliação do Google" value="${esc(google)}" style="flex:1;min-width:220px">
+    <button class="btn small" onclick="v31Settings({googleReviewUrl:val('google')})">Salvar link</button>
+    ${google?`<button class="btn small ghost" onclick="v31.copy('Obrigado pela confiança! Se puder, avalia a gente no Google: ${esc(google)} ⭐')">Copiar pedido</button>`:''}</p>`)}`;
+}
+function gestaoEstoque() {
+  const prods = DB.products || [];
+  const bySupplier = {}; prods.forEach(p=>{ if(p.supplier){ (bySupplier[p.supplier]=bySupplier[p.supplier]||[]).push(p); } });
+  const lastMove = {}; (DB.stock_moves||[]).forEach(m=>{ if(!lastMove[m.productId]||m.date>lastMove[m.productId]) lastMove[m.productId]=m.date; });
+  const paradas = prods.filter(p=>(p.stock||0)>0 && (!lastMove[p.id] || daysBetween(lastMove[p.id], today())>60));
+  return `
+  ${v31.card('🔎 Código de barras / busca', `<p class="rowflex" style="flex-wrap:wrap"><input id="f-barcode" placeholder="Bipe ou digite o código/SKU" style="flex:1;min-width:200px">
+    <button class="btn small" onclick="v31Barcode()">Buscar</button></p><div id="barcode-result"></div>`)}
+  ${v31.card('🏭 Fornecedores', Object.entries(bySupplier).map(([s,items])=>`<p><b>${esc(s)}</b>: ${items.map(p=>esc(p.name)+' ('+money(p.supplierPriceCents||p.costCents)+')').join(' · ')}</p>`).join('') || v31.empty('Cadastre fornecedor e preço no produto para comparar o mais barato.'))}
+  ${v31.card('📦 Peça parada (+60 dias sem mexer)', paradas.length ? paradas.map(p=>`<p><b>${esc(p.name)}</b> · estoque ${p.stock} · ${lastMove[p.id]?'última movimentação '+fmtDate(lastMove[p.id]):'sem movimentação'}</p>`).join('') : v31.empty('Nenhuma peça parada. ✅'))}`;
+}
+function v31Barcode() { const q = val('barcode').toLowerCase();
+  const found = (DB.products||[]).filter(p=>String(p.barcode||'').toLowerCase()===q || String(p.sku||'').toLowerCase()===q || p.name.toLowerCase().includes(q));
+  document.getElementById('barcode-result').innerHTML = found.length ? found.map(p=>`<p><b>${esc(p.name)}</b> · ${money(p.priceCents)} · estoque ${p.stock} ${p.supplier?'· '+esc(p.supplier):''}</p>`).join('') : '<p class="muted">Não encontrei esse código.</p>'; }
+function gestaoBancada() {
+  const abertas = v31.orders().filter(o=>!['entregue','cancelada'].includes(o.status));
+  return v31.card('⏱️ Tempo de reparo + foto antes/depois', abertas.length ? abertas.map(o=>`<p>OS #${o.id} <b>${esc(o.equipment||'')} ${esc(o.brandModel||'')}</b> · ${o.techMinutes||0} min
+    ${o.photoBefore?'· 📷 antes':''}${o.photoAfter?'· 📷 depois':''}
+    <button class="btn small ghost" onclick="v31OsCost(${o.id})">⏱️ Registrar tempo</button></p>`).join('') : v31.empty('Nenhuma OS em andamento.'));
+}
+function gestaoVendas() {
+  const coupons = DB.coupons || [], returns = DB.returns || [];
+  const garantias = (DB.sales||[]).filter(s=>s.warrantyUntil && s.warrantyUntil>=today());
+  return `
+  ${v31.card('🎟️ Cupons', `<p class="rowflex" style="flex-wrap:wrap"><input id="f-cupCode" placeholder="Código"><input id="f-cupPct" placeholder="% desconto" inputmode="decimal">
+    <button class="btn small" onclick="v31Coupon()">Criar cupom</button></p>` +
+    coupons.map(c=>`<p><b>${esc(c.code)}</b> · ${c.percent}% ${c.validUntil?'· até '+fmtDate(c.validUntil):''} <button class="btn small ghost" onclick="v31.del('coupons',${c.id})">🗑️</button></p>`).join(''))}
+  ${v31.card('↩️ Troca / devolução', `<p class="rowflex" style="flex-wrap:wrap"><input id="f-retItem" placeholder="Produto" style="flex:1"><input id="f-retReason" placeholder="Motivo" style="flex:1">
+    <button class="btn small" onclick="v31Return()">Registrar</button></p>` +
+    returns.map(r=>`<p><b>${esc(r.item)}</b> · ${esc(r.reason||'')} · ${fmtDate(r.date)} · ${esc(r.status||'registrada')}</p>`).join(''))}
+  ${v31.card('🛡️ Garantia de produto vigente', garantias.length ? garantias.map(s=>`<p>Venda #${s.id} · ${esc(clientName(s.clientId))} · garantia até <b>${fmtDate(s.warrantyUntil)}</b></p>`).join('') : v31.empty('Nenhuma garantia vigente registrada na venda.'))}`;
+}
+async function v31Coupon() { if(!val('cupCode')) return notifyUser('Digite o código do cupom.');
+  await v31.save('coupons', {code: val('cupCode').toUpperCase(), percent: parseFloat(String(val('cupPct')).replace(',','.'))||0, active:1, validUntil: addDays(today(),30)}); }
+async function v31Return() { if(!val('retItem')) return notifyUser('Digite o produto.');
+  await v31.save('returns', {item: val('retItem'), reason: val('retReason'), date: today(), status:'registrada'}); }
+function gestaoEquipe() {
+  const tasks = (DB.tasks||[]).filter(t=>t.status!=='feita');
+  const pontos = (DB.time_entries||[]).filter(t=>t.date===today());
+  const chat = (DB.chat_messages||[]).slice(-30);
+  return `
+  ${v31.card('🕐 Ponto de hoje', `<p class="rowflex" style="flex-wrap:wrap"><input id="f-pontoNome" placeholder="Seu nome">
+    <button class="btn small" onclick="v31Ponto('in')">Entrar</button><button class="btn small ghost" onclick="v31Ponto('out')">Sair</button></p>` +
+    pontos.map(t=>`<p><b>${esc(t.user)}</b> · entrada ${esc(t.in||'—')} · saída ${esc(t.out||'—')}</p>`).join(''))}
+  ${v31.card('✅ Tarefas do dia', `<p class="rowflex" style="flex-wrap:wrap"><input id="f-taskTitle" placeholder="Nova tarefa" style="flex:1"><input id="f-taskWho" placeholder="Responsável">
+    <button class="btn small" onclick="v31Task()">Adicionar</button></p>` +
+    tasks.map(t=>`<p><b>${esc(t.title)}</b> ${t.assignee?'· '+esc(t.assignee):''} <button class="btn small" onclick="v31TaskDone(${t.id})">Feita ✅</button></p>`).join(''))}
+  ${v31.card('💬 Chat interno da equipe', `<div style="max-height:260px;overflow:auto">${chat.map(m=>`<p><b>${esc(m.author||'Equipe')}:</b> ${esc(m.text)}</p>`).join('')||v31.empty('Nenhuma mensagem ainda.')}</div>
+    <p class="rowflex" style="flex-wrap:wrap"><input id="f-chatText" placeholder="Mensagem pra equipe" style="flex:1"><button class="btn small" onclick="v31Chat()">Enviar</button></p>`)}
+  ${v31.card('🔐 Permissões', `<p class="muted">Quem acessa o quê fica em Configurações → Usuários (equipe, contratos e marketing são permissões novas da v3.1).</p>
+    <button class="btn small" onclick="goConfigTab('usuarios')">Abrir usuários</button>`)}`;
+}
+async function v31Ponto(kind) { const name = val('pontoNome') || (currentUser() && currentUser().name) || 'Equipe';
+  const now = new Date().toTimeString().slice(0,5);
+  const open = (DB.time_entries||[]).find(t=>t.user===name && t.date===today() && !t.out);
+  if (kind==='out' && open) return v31.save('time_entries', Object.assign({}, open, {out: now}));
+  await v31.save('time_entries', {user:name, date:today(), in: kind==='in'?now:'', out: kind==='out'?now:''}); }
+async function v31Task() { if(!val('taskTitle')) return notifyUser('Digite a tarefa.');
+  await v31.save('tasks', {title:val('taskTitle'), assignee:val('taskWho'), date:today(), status:'pendente'}); }
+async function v31TaskDone(id) { const t=(DB.tasks||[]).find(x=>x.id===id); if(t) await v31.save('tasks', Object.assign({},t,{status:'feita'})); }
+async function v31Chat() { if(!val('chatText')) return;
+  await v31.save('chat_messages', {author:(currentUser()&&(currentUser().name||currentUser().username))||'Equipe', text:val('chatText'), at:new Date().toISOString()}); }
+function gestaoMarketing() {
+  const entregues = v31.orders().filter(o=>o.status==='entregue').slice(-5).reverse();
+  const promo = (DB.settings && DB.settings.weeklyPromo) || '';
+  return `
+  ${v31.card('📣 Post pronto — OS entregue', entregues.length ? entregues.map(o=>{ const t=`✅ Mais um serviço entregue aqui na loja!\n🔧 ${o.equipment||'Equipamento'} ${o.brandModel||''} revisado e funcionando.\nPrecisando de manutenção? Chama no WhatsApp! 💙`;
+    return `<p>OS #${o.id} ${esc(o.equipment||'')} <button class="btn small ghost" onclick="v31.copy(${JSON.stringify(t)})">Copiar post</button>
+    <button class="btn small btn-whats" onclick="v31.wa('',${JSON.stringify(t)})">WhatsApp</button></p>`; }).join('') : v31.empty('Entregue uma OS para gerar o post.'))}
+  ${v31.card('🏷️ Promoção da semana', `<p class="rowflex" style="flex-wrap:wrap"><input id="f-promo" placeholder="Ex.: Limpeza + pasta térmica com 10% off" value="${esc(promo)}" style="flex:1;min-width:220px">
+    <button class="btn small" onclick="v31Settings({weeklyPromo:val('promo')})">Salvar</button>
+    ${promo?`<button class="btn small btn-whats" onclick="v31.wa('','🏷️ Promoção da semana: ${esc(promo)}')">Divulgar</button>`:''}</p>`)}`;
+}
+function gestaoExtras() {
+  const visits = (DB.visits||[]).filter(v=>v.status==='agendada');
+  const contracts = DB.contracts || [], budgets = DB.budgets || [];
+  const reviews = v31.orders().filter(o=>o.review && o.review.stars);
+  return `
+  ${v31.card('🗺️ Agenda de visitas — rota no mapa', visits.length ? visits.map(v=>`<p><b>${esc(clientName(v.clientId))}</b> · ${fmtDate(v.date)} ${esc(v.time||'')} · ${esc(v.address||'')}
+    <a class="btn small ghost" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(v.address||clientName(v.clientId))}">Abrir rota</a></p>`).join('') : v31.empty('Nenhuma visita agendada.'))}
+  ${v31.card('📄 Contrato de manutenção mensal', `<p class="rowflex" style="flex-wrap:wrap"><input id="f-ctName" placeholder="Empresa/contrato" style="flex:1"><input id="f-ctValue" placeholder="Valor mensal R$" inputmode="decimal">
+    <input id="f-ctNext" type="date" value="${today()}"><button class="btn small" onclick="v31Contract()">Criar contrato</button>
+    <button class="btn small ghost" onclick="v31ContractGen()">Gerar cobranças/OS do mês</button></p>` +
+    contracts.map(c=>`<p><b>${esc(c.name)}</b> · ${money(c.amountCents)}/mês · próxima ${fmtDate(c.nextDate)} <button class="btn small ghost" onclick="v31.del('contracts',${c.id})">🗑️</button></p>`).join(''))}
+  ${v31.card('🧾 Orçamento → OS em 1 toque', `<p class="rowflex" style="flex-wrap:wrap"><input id="f-bdDesc" placeholder="Orçamento (equipamento/serviço)" style="flex:1"><input id="f-bdValue" placeholder="Valor R$" inputmode="decimal">
+    <button class="btn small" onclick="v31Budget()">Salvar orçamento</button></p>` +
+    budgets.map(b=>`<p><b>${esc(b.description||b.equipment||'Orçamento')}</b> · ${money(b.amountCents)} · ${esc(b.status||'aberto')}
+    ${b.status!=='virou_os'?`<button class="btn small" onclick="v31BudgetToOs(${b.id})">Virar OS</button>`:''}</p>`).join(''))}
+  ${v31.card('💾 Backup automático + download', `<p class="rowflex" style="flex-wrap:wrap"><input id="f-bkTime" type="time" value="23:00">
+    <button class="btn small" onclick="v31BackupAuto()">Ativar backup diário</button>
+    <button class="btn small ghost" onclick="goConfigBackup()">Baixar backup agora</button></p>
+    <p class="muted small">O servidor gera o backup todo dia no horário escolhido e guarda os 30 últimos.</p>`)}
+  ${v31.card('🧾 Recibo com QR + garantia por peça', `<p class="rowflex" style="flex-wrap:wrap"><button class="btn small" onclick="v31Receipt()">Imprimir recibo com QR</button></p>
+    ${(DB.loans||[]).filter(l=>l.warrantyUntil).map(l=>`<p>🛡️ ${esc(l.item)} · garantia até ${fmtDate(l.warrantyUntil)}</p>`).join('')}`)}
+  ${v31.card('⭐ Satisfação pós-entrega', reviews.length ? reviews.map(o=>`<p>OS #${o.id} · ${'★'.repeat(o.review.stars)}${'☆'.repeat(5-o.review.stars)} ${esc(o.review.comment||'')}</p>`).join('') : v31.empty('Avaliações do portal aparecem aqui.'))}
+  ${v31.card('🛍️ Catálogo online + IA no portal', `<p><a class="btn small" href="/catalogo" target="_blank" rel="noopener">Abrir catálogo público</a>
+    <button class="btn small ghost" onclick="v31.copy(location.origin+'/catalogo')">Copiar link</button></p>
+    <p class="muted small">No portal do cliente, a IA responde perguntas só com status e informações públicas da OS.</p>`)}`;
+}
+async function v31Contract() { if(!val('ctName')) return notifyUser('Digite o nome do contrato.');
+  await v31.save('contracts', {name:val('ctName'), amountCents:cents(val('ctValue')), nextDate:val('ctNext')||today(), active:1, generateOrder:1}); }
+async function v31ContractGen() { const r = await api('/api/contracts/generate', {method:'POST', body:'{}'});
+  await loadAll(); render(); notifyUser(r.made ? r.made + ' contrato(s) gerado(s)! 📄' : 'Nenhum contrato vencendo agora.'); }
+async function v31Budget() { if(!val('bdDesc')) return notifyUser('Descreva o orçamento.');
+  await v31.save('budgets', {description:val('bdDesc'), equipment:val('bdDesc'), amountCents:cents(val('bdValue')), status:'aprovado', date:today()}); }
+async function v31BudgetToOs(id) { const b=(DB.budgets||[]).find(x=>x.id===id); if(!b) return;
+  const o = await api('/api/col/orders', {method:'POST', body: JSON.stringify({clientId:b.clientId||null, equipment:b.equipment||'Equipamento', problem:b.description||'', status:'aberta', priority:'normal', openedDate:today(), items:[{kind:'servico', name:b.description||'Serviço orçado', qty:1, unitCents:b.amountCents||0}], discountCents:0, notes:'Criada a partir do orçamento #' + b.id})});
+  await api('/api/col/budgets', {method:'POST', body: JSON.stringify(Object.assign({}, b, {status:'virou_os', orderId:o.id}))});
+  await loadAll(); render(); notifyUser('Orçamento virou OS #' + o.id + '! 🧾'); }
+async function v31BackupAuto() { await api('/api/backup/auto', {method:'POST', body: JSON.stringify({enabled:true, time:val('bkTime')||'23:00'})});
+  notifyUser('Backup automático diário ativado! 💾'); }
+function v31Receipt() {
+  const loja = (DB.settings && DB.settings.companyName) || 'Landim Informática';
+  const pix = (DB.settings && DB.settings.pixKey) || '';
+  const w = window.open('', '_blank');
+  w.document.write(`<html><head><title>Recibo</title></head><body style="font-family:system-ui;text-align:center;padding:30px">
+  <h2>${esc(loja)}</h2><p>Recibo — ${fmtDate(today())}</p>
+  ${pix?`<img src="/api/qr.svg?text=${encodeURIComponent(pix)}" width="220"><p>Pix: ${esc(pix)}</p>`:''}
+  <p>Criado por Rivaldo Landim · Pio-Bancada v3.1</p><script>window.print()<\/script></body></html>`);
+  w.document.close();
 }

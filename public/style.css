@@ -4362,3 +4362,5 @@ html[data-theme="dark"] .splash-foot{color:#7fa6c9}
 .stale-row{display:flex;width:100%;gap:12px;align-items:center;justify-content:space-between;text-align:left;background:transparent;border:0;border-top:1px solid var(--border);padding:11px 2px;cursor:pointer;color:var(--text);font:inherit}
 .stale-row:hover{opacity:.85}
 @media(max-width:560px){.calc-box{grid-template-columns:1fr 1fr}.feira-grid{grid-template-columns:1fr}}
+/* v3.1 Gestão */
+.page-gestao .card{margin-bottom:14px}.page-gestao input{max-width:100%}
