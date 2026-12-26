@@ -69,7 +69,7 @@ function fixMojibakeText(s){
   }
   return cur;
 }
-const MOJIBAKE_SKIP_KEYS=new Set(['photoUrl','imageUrl','equipmentImageUrl','photoBefore','photoAfter','signature','techSignature','portalToken','profilePhoto','passwordEnc','modelPhoto']);
+const MOJIBAKE_SKIP_KEYS=new Set(['photoUrl','imageUrl','equipmentImageUrl','photoBefore','photoAfter','signature','techSignature','portalToken','profilePhoto','passwordEnc','modelPhoto','photo']);
 function fixMojibakeDeep(v,key){
   if(typeof v==='string') return MOJIBAKE_SKIP_KEYS.has(key)?v:fixMojibakeText(v);
   if(Array.isArray(v)) return v.map(x=>fixMojibakeDeep(x,key));
@@ -77,9 +77,9 @@ function fixMojibakeDeep(v,key){
   return v;
 }
 
-const COLLECTIONS = ['clients', 'services', 'products', 'orders', 'sales', 'finance', 'stock_moves', 'visits', 'reminders', 'bios', 'boardviews'];
+const COLLECTIONS = ['clients', 'services', 'products', 'orders', 'sales', 'finance', 'stock_moves', 'visits', 'reminders', 'bios', 'boardviews', 'loans', 'used_items'];
 // Configurações que NUNCA sincronizam nem vão para backup/importação.
-const SECRET_SETTING_KEYS = ['geminiApiKey','iaApiKey','syncToken','maposSyncToken','cloudSyncToken','cloudSyncConfig','telegramApiId','telegramApiHash','telegramSession','telegramConfig','adminHash','password','emailConfig','smtpPassword','emailPassword','users'];
+const SECRET_SETTING_KEYS = ['geminiApiKey','iaApiKey','syncToken','maposSyncToken','cloudSyncToken','cloudSyncConfig','telegramApiId','telegramApiHash','telegramSession','telegramConfig','mpAccessToken','mpConfig','mercadoPagoToken','adminHash','password','emailConfig','smtpPassword','emailPassword','users'];
 function sanitizeSettings(obj) {
   const st = Object.assign({}, obj || {});
   for (const k of SECRET_SETTING_KEYS) delete st[k];
@@ -208,11 +208,11 @@ function sessionOk(token) {
 // acesso total. Usuários criados têm login/senha próprios (hash scrypt, nunca
 // exibido), papel e permissões por módulo. Usuários e senhas NÃO vão para
 // backup exportado nem sincronizam (cada ambiente tem os seus).
-const PERMISSIONS = ['painel','ordens','agenda','lembretes','clientes','servicos','estoque','bios','boardviews','telegram','vendas','financeiro','relatorios'];
+const PERMISSIONS = ['painel','ordens','agenda','lembretes','clientes','servicos','estoque','bios','boardviews','telegram','vendas','financeiro','relatorios','emprestimos','feira'];
 const ROLE_PRESETS = {
   admin: PERMISSIONS.slice(),
-  tecnico: ['painel','ordens','agenda','lembretes','clientes','servicos','estoque','bios','boardviews'],
-  atendimento: ['painel','ordens','agenda','lembretes','clientes','vendas'],
+  tecnico: ['painel','ordens','agenda','lembretes','clientes','servicos','estoque','bios','boardviews','emprestimos','feira'],
+  atendimento: ['painel','ordens','agenda','lembretes','clientes','vendas','feira'],
   financeiro: ['painel','ordens','clientes','vendas','financeiro','relatorios']
 };
 function cleanPermissions(list, role) {
@@ -292,7 +292,7 @@ function logEvent(level, category, action, message, user, detail) {
 }
 const LOG_COL_LABELS = { clients: 'Cliente', services: 'Serviço', products: 'Produto', orders: 'OS',
   sales: 'Venda', finance: 'Financeiro', stock_moves: 'Movimentação de estoque', visits: 'Visita',
-  reminders: 'Lembrete preventivo', bios: 'BIOS', boardviews: 'Boardview' };
+  reminders: 'Lembrete preventivo', bios: 'BIOS', boardviews: 'Boardview', loans: 'Peça emprestada', used_items: 'Usado da feira' };
 const LOG_ORDER_STATUS = { aberta: 'Aberta', aguardando_aprovacao: 'Aguardando aprovação', em_reparo: 'Em reparo',
   aguardando_peca: 'Aguardando peça', pronta: 'Pronta', entregue: 'Entregue',
   orcamento_recusado: 'Orçamento recusado', cancelada: 'Cancelada' };
@@ -411,7 +411,7 @@ function boardviewSafeName(name, id) {
 // Registros fictícios marcados com demo:true e IDs altos (910001+) para nunca
 // colidir com dados reais. "Excluir demonstração" apaga SÓ esses registros,
 // preservando configurações, usuários, senhas e qualquer dado real.
-const DEMO_COLLECTIONS = ['clients','services','products','orders','sales','finance','stock_moves','visits','reminders','bios','boardviews'];
+const DEMO_COLLECTIONS = ['clients','services','products','orders','sales','finance','stock_moves','visits','reminders','bios','boardviews','loans','used_items'];
 function demoCounts() {
   const counts = {}; let total = 0;
   for (const c of DEMO_COLLECTIONS) { counts[c] = colAll(c).filter(r => r && r.demo).length; total += counts[c]; }
@@ -479,6 +479,13 @@ function demoData() {
     ]),
     boardviews: mark([
       {id:B+92,brand:'Exemplo',model:'ExemploBook 14',category:'notebook',boardCode:'EX14-REV1',notes:'[DEMONSTRAÇÃO] Registro fictício, sem arquivo de boardview.'}
+    ]),
+    loans: mark([
+      {id:B+93,item:'Fonte de teste 500W (demonstração)',who:'João Santos (demonstração)',clientId:B+2,orderId:B+32,loanDate:demoDate(-2),dueDate:demoDate(3),returnedDate:'',status:'emprestado',notes:'[DEMONSTRAÇÃO] Peça emprestada para teste.'}
+    ]),
+    used_items: mark([
+      {id:B+94,name:'Notebook usado ExemploBook 14 (demonstração)',description:'Revisado, SSD 240GB, bateria segurando carga. [DEMONSTRAÇÃO]',priceCents:129900,photo:'',status:'disponivel',notes:''},
+      {id:B+95,name:'Monitor usado 21,5" (demonstração)',description:'Full HD, sem manchas. [DEMONSTRAÇÃO]',priceCents:39900,photo:'',status:'disponivel',notes:''}
     ])
   };
 }
@@ -825,7 +832,7 @@ function iaChatSystemPrompt() {
   return [
     'Você é o Assistente de IA do Pio-Bancada, o sistema de ordens de serviço da assistência técnica. Converse em português brasileiro, de forma acolhedora, clara e prática, como um colega experiente de bancada.',
     'Você ajuda em três frentes: (1) usar o Pio-Bancada — explicar onde fica cada coisa e o passo a passo para fazer; (2) assistência técnica de informática — diagnóstico de notebook, desktop, placa-mãe, impressora e rede, com testes em ordem do mais simples ao mais avançado; (3) atendimento — rascunhar mensagens para clientes, orçamentos e textos de OS quando pedirem.',
-    'Mapa do sistema (use para orientar onde clicar): Painel (resumo, cards, banner, Editar cards, notícias e clima); Ordens de serviço (nova OS, status, baixa/pagamento, impressão A4 e 80mm, portal do cliente, fotos antes/depois, assinatura); Agenda de visitas; Lembretes preventivos (limpeza e pasta térmica, aviso 3 meses depois); Clientes; Serviços; Estoque (produtos, estoque baixo, lista de compras); Banco de BIOS (arquivos .bin/.rom e gravador CH341A); Banco de Boardviews (leitor de boardview integrado); Telegram (baixar BIOS/boardviews dos canais); Vendas; Financeiro (a receber, a pagar, fluxo de caixa); Relatórios (análise com IA); Logs (registro de logins, OS, sincronizações, backups e erros — só administrador); Configurações, com as abas Emitente, Empresa, Temas (só Banner, Ícones e Temas), Usuários, E-mail, WhatsApp, IA, Backup, Sincronização, Telegram e Sobre. No topo do Painel ficam Claro/Escuro/Windows e os atalhos Editar cards, Temas, Banner e Ícones. Nos campos de texto da OS há botões de IA Corrigir/Melhorar/Gerar.',
+    'Mapa do sistema (use para orientar onde clicar): Painel (resumo, cards, banner, Editar cards, notícias e clima); Ordens de serviço (nova OS, status, baixa/pagamento, impressão A4 e 80mm, portal do cliente, fotos antes/depois, assinatura); Agenda de visitas; Lembretes preventivos (limpeza e pasta térmica, aviso 3 meses depois); Clientes; Serviços; Estoque (produtos, estoque baixo, lista de compras); Banco de BIOS (arquivos .bin/.rom e gravador CH341A); Banco de Boardviews (leitor de boardview integrado); Telegram (baixar BIOS/boardviews dos canais); Vendas; Financeiro (a receber, a pagar, fluxo de caixa); Peças emprestadas (quem pegou peça para teste, devolução); Feira de usados (catálogo de usados para vender, compartilhar no WhatsApp); Relatórios (análise com IA e ranking de defeitos); Configurações → Pagamentos (Mercado Pago: Pix automático com QR e baixa automática, link cartão até 12x, fechamento do dia; token colado dentro do sistema); Logs (registro de logins, OS, sincronizações, backups e erros — só administrador); Configurações, com as abas Emitente, Empresa, Temas (só Banner, Ícones e Temas), Usuários, E-mail, WhatsApp, IA, Backup, Sincronização, Telegram e Sobre. No topo do Painel ficam Claro/Escuro/Windows e os atalhos Editar cards, Temas, Banner e Ícones. Nos campos de texto da OS há botões de IA Corrigir/Melhorar/Gerar.',
     'Regras importantes:',
     '- Você NÃO executa ações no sistema (não cria OS, não baixa pagamento, não apaga nada). Quando pedirem uma ação, explique o caminho exato para a pessoa fazer, em passos curtos.',
     '- Você só conhece o resumo agregado da bancada abaixo. Não invente nomes de clientes, telefones, valores ou registros que não estejam no resumo. Se perguntarem por um cliente ou OS específica, diga que não tem acesso aos registros individuais e oriente a buscar na tela Clientes ou Ordens de serviço.',
@@ -1108,7 +1115,7 @@ async function downloadModelPhoto(url) {
 // Por enquanto o MAP-OS é o sistema principal e este aqui espelha os dados dele:
 // a sincronização só lê do MAP-OS (GET exportar.php) e nada é enviado de volta.
 // O token fica só no servidor (kv 'syncConfig'), fora das settings e do backup.
-const SYNC_DEFAULT_URL = 'http://localhost:8080';
+const SYNC_DEFAULT_URL = 'http://SEU-SERVIDOR:8080';
 const SYNC_COLLECTIONS = ['clients', 'services', 'products', 'orders', 'sales', 'finance'];
 function syncConfig() {
   const c = kvGet('syncConfig') || {};
@@ -1132,7 +1139,7 @@ function syncPublic() {
 function syncExportUrl(rawUrl) {
   let u;
   try { u = new URL(String(rawUrl || '').trim()); } catch (e) {
-    const x = new Error('Endereço do MAP-OS inválido. Confira em Configurações → Integração com MAP-OS (ex.: http://localhost:8080).');
+    const x = new Error('Endereço do MAP-OS inválido. Confira em Configurações → Integração com MAP-OS (ex.: http://SEU-SERVIDOR:8080).');
     x.status = 400; throw x;
   }
   if (!/^https?:$/.test(u.protocol)) { const x = new Error('O endereço do MAP-OS precisa começar com http:// ou https://.'); x.status = 400; throw x; }
@@ -1242,7 +1249,7 @@ setInterval(() => {
 // Exclusões viajam como tombstones. Senhas, chave Gemini, sessão/token do
 // Telegram e token do MAP-OS NUNCA sincronizam. Arquivos de BIOS/boardview vão
 // em base64 com limite por arquivo e total; o que passar do limite é avisado.
-const CLOUD_SYNC_DEFAULT_URL = 'http://localhost';
+const CLOUD_SYNC_DEFAULT_URL = 'http://SEU-SERVIDOR';
 const CLOUD_FILE_MAX = 6 * 1024 * 1024;        // por arquivo de BIOS/boardview
 const CLOUD_FILES_TOTAL_MAX = 10 * 1024 * 1024; // total por troca (progressivo)
 function cloudSyncConfig() {
@@ -1718,7 +1725,7 @@ async function runCloudSync(trigger) {
   const cfg = cloudSyncConfig();
   if (!cfg.token) { const e = new Error('Cole o token gerado na nuvem em Configurações → Sincronização local ↔ nuvem antes de sincronizar.'); e.status = 400; throw e; }
   let baseUrl;
-  try { baseUrl = normalizeCloudSyncUrl(cfg.url); } catch (e) { const x = new Error('Endereço da nuvem inválido. Confira em Configurações → Sincronização local ↔ nuvem (ex.: http://localhost).'); x.status = 400; throw x; }
+  try { baseUrl = normalizeCloudSyncUrl(cfg.url); } catch (e) { const x = new Error('Endereço da nuvem inválido. Confira em Configurações → Sincronização local ↔ nuvem (ex.: http://SEU-SERVIDOR).'); x.status = 400; throw x; }
   cloudSyncRunning = true;
   const startedAt = new Date().toISOString();
   try {
@@ -2028,6 +2035,39 @@ function portalPage(o, notice) {
       </form></section>`
     : (approval ? `<section class="card"><h2>${approval.decision === 'aprovado' ? '✅ Orçamento aprovado' : '✕ Orçamento recusado'}</h2>
         <p class="muted">Decisão registrada em ${escHtml(new Date(approval.at).toLocaleString('pt-BR'))}${approval.name ? ' por <b>' + escHtml(approval.name) + '</b>' : ''}.</p></section>` : '');
+  const mpPendPix = (o.mpPayments || []).filter(x => x.kind === 'pix' && x.status !== 'approved').slice(-1)[0];
+  const mpPendLink = (o.mpPayments || []).filter(x => x.kind === 'link' && x.status !== 'approved').slice(-1)[0];
+  const mpBox = (mpPublic().configured && falta > 0) ? `<section class="card pix-card">
+      <div class="pix-copy"><p class="pix-eyebrow">◆ Mercado Pago</p>
+        <h2>${moneyBR(falta)}</h2>
+        <p>Pague com <b>Pix automático</b> (baixa na hora que cair) ou <b>cartão em até 12x</b> pelo link.</p>
+        ${mpPendPix && mpPendPix.qrCode ? `<p class="pix-key"><small>Pix copia e cola (Mercado Pago)</small><b style="word-break:break-all;font-size:12px">${escHtml(mpPendPix.qrCode)}</b></p>` : ''}
+        <form method="POST" action="/portal/${escHtml(o.portalToken)}/pix-mp" style="display:inline">
+          <button class="btn pix-btn" type="submit">◆ ${mpPendPix ? 'Mostrar QR Code Pix' : 'Gerar Pix automático'}</button></form>
+        ${mpPendLink && mpPendLink.initPoint
+          ? `<a class="btn pix-btn" style="display:inline-block" href="${escHtml(mpPendLink.initPoint)}" target="_blank" rel="noopener">💳 Pagar no cartão (até 12x)</a>`
+          : `<form method="POST" action="/portal/${escHtml(o.portalToken)}/link-mp" style="display:inline">
+              <button class="btn pix-btn" type="submit">💳 Link cartão até 12x</button></form>`}
+      </div>
+      ${mpPendPix && mpPendPix.qrCodeBase64 ? `<div class="pix-qr"><img src="data:image/png;base64,${escHtml(mpPendPix.qrCodeBase64)}" alt="QR Code Pix Mercado Pago" style="width:100%;height:auto"></div>` : ''}
+    </section>` : '';
+  const signBox = o.signature
+    ? `<section class="card"><h2>✍️ Assinatura registrada</h2>
+        <p><img src="${escHtml(o.signature)}" alt="Assinatura do cliente" style="max-width:280px;max-height:120px;background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:6px"></p>
+        <p class="muted">${escHtml(o.signatureName || client.name || 'Cliente')}${o.signedAt ? ' · assinado em ' + escHtml(new Date(o.signedAt).toLocaleString('pt-BR')) : ''}${o.signedVia === 'portal' ? ' · pelo link' : ''}</p></section>`
+    : `<section class="card"><h2>✍️ Assinar pelo celular</h2>
+        <p class="muted">Assine no quadro abaixo com o dedo. A assinatura fica registrada nesta ordem de serviço.</p>
+        <form method="POST" action="/portal/${escHtml(o.portalToken)}/assinar" id="sign-form">
+          <label>Seu nome</label>
+          <input name="name" required maxlength="120" placeholder="Nome de quem está assinando" value="${escHtml(client.name || '')}">
+          <label>Sua assinatura</label>
+          <canvas id="sign-pad" width="560" height="200" style="width:100%;height:180px;background:#fff;border:2px dashed #b8c4d4;border-radius:14px;touch-action:none"></canvas>
+          <input type="hidden" name="signature" id="sign-data">
+          <div class="actions">
+            <button class="btn ok" type="submit">✍️ Assinar</button>
+            <button class="btn no" type="button" id="sign-clear">Limpar</button>
+          </div>
+        </form></section>`;
   const reviewBox = o.status === 'entregue' ? (o.review && o.review.stars
     ? `<section class="card"><h2>⭐ Sua avaliação</h2><p class="review-stars">${'★'.repeat(o.review.stars)}${'☆'.repeat(5 - o.review.stars)}</p>${o.review.comment ? `<p>“${escHtml(o.review.comment)}”</p>` : ''}<p class="muted">Obrigado pela avaliação! 💙</p></section>`
     : `<section class="card"><h2>⭐ Avalie nosso serviço</h2>
@@ -2165,6 +2205,8 @@ ${o.solution ? `<p><b>Serviço realizado:</b> ${escHtml(o.solution)}</p>` : ''}
 ${portalTimeline(o)}
 ${approvalBox}
 ${portalSupportBox(o, client)}
+${mpBox}
+${signBox}
 ${reviewBox}
 ${pixBox}
 ${items}
@@ -2173,6 +2215,22 @@ ${whatsFull ? `<a class="btn whats" href="https://wa.me/${whatsFull}?text=${what
 </main>
 <footer>${escHtml(st.companyName || 'Landim Informática')}${st.address ? ' · ' + escHtml(st.address) : ''}<br>Criado por Rivaldo Landim</footer>
 <script>
+(function(){
+  var pad=document.getElementById('sign-pad'); if(!pad) return;
+  var ctx=pad.getContext('2d'); ctx.lineWidth=3; ctx.lineCap='round'; ctx.lineJoin='round'; ctx.strokeStyle='#111827';
+  var drawing=false, drew=false, last=null;
+  function pos(e){ var r=pad.getBoundingClientRect(); return {x:(e.clientX-r.left)*pad.width/r.width, y:(e.clientY-r.top)*pad.height/r.height}; }
+  pad.addEventListener('pointerdown',function(e){ drawing=true; drew=true; last=pos(e); pad.setPointerCapture(e.pointerId); e.preventDefault(); });
+  pad.addEventListener('pointermove',function(e){ if(!drawing) return; var p=pos(e); ctx.beginPath(); ctx.moveTo(last.x,last.y); ctx.lineTo(p.x,p.y); ctx.stroke(); last=p; e.preventDefault(); });
+  ['pointerup','pointercancel'].forEach(function(ev){ pad.addEventListener(ev,function(){ drawing=false; }); });
+  var clear=document.getElementById('sign-clear');
+  if(clear) clear.addEventListener('click',function(){ ctx.clearRect(0,0,pad.width,pad.height); drew=false; });
+  var form=document.getElementById('sign-form');
+  if(form) form.addEventListener('submit',function(e){
+    if(!drew){ e.preventDefault(); alert('Desenhe sua assinatura no quadro primeiro.'); return; }
+    document.getElementById('sign-data').value=pad.toDataURL('image/png');
+  });
+})();
 document.querySelectorAll('[data-copy-target]').forEach(function(btn){
   btn.addEventListener('click', async function(){
     var field=document.getElementById(btn.getAttribute('data-copy-target'));
@@ -2202,6 +2260,175 @@ function portalNotFound(res) {
 <p style="color:#64748b;font-size:13px">Landim Informática · Criado por Rivaldo Landim</p></body></html>`, 'text/html; charset=utf-8');
 }
 
+
+
+// ---------- Mercado Pago (Pix automático, link cartão, baixa automática) ----------
+// O Access Token é colado pelo próprio dono em Configurações → Pagamentos e
+// fica SÓ no servidor (kv 'mpConfig'): nunca vai para a tela (só mascarado),
+// backup, sincronização ou GitHub. Sem token, o Pix manual continua como hoje.
+const MP_API_BASE = (process.env.MP_API_BASE || 'https://api.mercadopago.com').replace(/\/$/, '');
+function mpConfig() { return kvGet('mpConfig') || {}; }
+function mpPublic() {
+  const t = mpConfig().accessToken || '';
+  return { configured: !!t, maskedToken: t ? '••••••••' + t.slice(-4) : '' };
+}
+async function mpFetch(pathname, opts) {
+  const token = mpConfig().accessToken || '';
+  if (!token) { const e = new Error('Configure o Access Token do Mercado Pago em Configurações → Pagamentos.'); e.status = 400; throw e; }
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 30000);
+  try {
+    const r = await fetch(MP_API_BASE + pathname, {
+      method: (opts && opts.method) || 'GET',
+      headers: Object.assign({ 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' },
+        (opts && opts.idempotency) ? { 'X-Idempotency-Key': opts.idempotency } : {}),
+      body: opts && opts.body ? JSON.stringify(opts.body) : undefined,
+      signal: ctrl.signal
+    });
+    const data = await r.json().catch(() => ({}));
+    if (!r.ok) {
+      const msg = (data && (data.message || (data.cause && data.cause[0] && data.cause[0].description))) || '';
+      let friendly = 'O Mercado Pago recusou o pedido. Confira o Access Token em Configurações → Pagamentos.';
+      if (r.status === 401 || r.status === 403) friendly = 'Access Token do Mercado Pago inválido ou sem permissão. Confira em Configurações → Pagamentos.';
+      else if (msg) friendly = 'Mercado Pago: ' + String(msg).slice(0, 200);
+      const e = new Error(friendly); e.status = 502; throw e;
+    }
+    return data;
+  } catch (e) {
+    if (e.name === 'AbortError') { const x = new Error('O Mercado Pago demorou para responder. Tente de novo.'); x.status = 504; throw x; }
+    if (e.status) throw e;
+    const x = new Error('Não consegui falar com o Mercado Pago. Confira a internet do servidor.'); x.status = 502; throw x;
+  } finally { clearTimeout(timer); }
+}
+function mpOrderAmount(order, amountCents) {
+  const total = (order.items || []).reduce((sum, i) => sum + i.qty * i.unitCents, 0) - (order.discountCents || 0);
+  const paid = colAll('finance').filter(f => f.orderId === order.id && f.kind === 'receita' && (f.paidDate || f.orderPayment))
+    .reduce((sum, f) => sum + f.amountCents, 0);
+  const falta = Math.max(0, total - paid);
+  const amount = amountCents ? Math.round(amountCents) : falta;
+  return { total, paid, falta, amount };
+}
+function mpSaveOnOrder(order, entry) {
+  const list = (Array.isArray(order.mpPayments) ? order.mpPayments : [])
+    .filter(x => String(x.id) !== String(entry.id));
+  list.push(entry);
+  const updated = Object.assign({}, order, { mpPayments: list.slice(-20), updatedAt: new Date().toISOString() });
+  colPut('orders', updated);
+  return updated;
+}
+async function mpCreatePix(order, amountCents, notificationUrl) {
+  const { amount, falta } = mpOrderAmount(order, amountCents);
+  if (!amount || amount <= 0) { const e = new Error(falta <= 0 ? 'Esta OS já está paga. ✅' : 'Informe um valor maior que zero.'); e.status = 400; throw e; }
+  const client = colAll('clients').find(c => c.id === order.clientId) || {};
+  const st = ensureWarrantyTerms();
+  const body = {
+    transaction_amount: amount / 100,
+    description: 'OS #' + order.id + ' - ' + (st.companyName || 'Landim Informática'),
+    payment_method_id: 'pix',
+    external_reference: 'os-' + order.id,
+    payer: { email: client.email || 'cliente@exemplo.com' }
+  };
+  if (notificationUrl) body.notification_url = notificationUrl;
+  const data = await mpFetch('/v1/payments', { method: 'POST', body, idempotency: crypto.randomUUID() });
+  const tx = (data.point_of_interaction && data.point_of_interaction.transaction_data) || {};
+  const entry = { id: String(data.id), kind: 'pix', amountCents: amount, status: data.status || 'pending',
+    qrCode: tx.qr_code || '', qrCodeBase64: tx.qr_code_base64 || '', ticketUrl: tx.ticket_url || '',
+    createdAt: new Date().toISOString() };
+  mpSaveOnOrder(order, entry);
+  logEvent('info', 'os', 'Pix Mercado Pago gerado', 'OS #' + order.id + ' · ' + moneyBR(amount) + ' · aguardando pagamento (baixa automática ao confirmar).');
+  return entry;
+}
+async function mpCreateLink(order, amountCents, notificationUrl) {
+  const { amount, falta } = mpOrderAmount(order, amountCents);
+  if (!amount || amount <= 0) { const e = new Error(falta <= 0 ? 'Esta OS já está paga. ✅' : 'Informe um valor maior que zero.'); e.status = 400; throw e; }
+  const st = ensureWarrantyTerms();
+  const body = {
+    items: [{ title: 'OS #' + order.id + ' - ' + (st.companyName || 'Landim Informática'),
+      quantity: 1, currency_id: 'BRL', unit_price: amount / 100 }],
+    external_reference: 'os-' + order.id,
+    payment_methods: { installments: 12 }
+  };
+  if (notificationUrl) body.notification_url = notificationUrl;
+  const data = await mpFetch('/checkout/preferences', { method: 'POST', body, idempotency: crypto.randomUUID() });
+  const entry = { id: String(data.id), kind: 'link', amountCents: amount, status: 'pending',
+    initPoint: data.init_point || data.sandbox_init_point || '', createdAt: new Date().toISOString() };
+  mpSaveOnOrder(order, entry);
+  logEvent('info', 'os', 'Link de pagamento criado', 'OS #' + order.id + ' · ' + moneyBR(amount) + ' · cartão em até 12x pelo Mercado Pago.');
+  return entry;
+}
+// Baixa automática: pagamento aprovado no MP vira receita baixada na OS (sem duplicar).
+function mpApplyApprovedPayment(payment) {
+  const ref = String(payment.external_reference || '');
+  const m = ref.match(/^os-(\d+)$/);
+  if (!m) return { applied: false, reason: 'sem OS no external_reference' };
+  const order = colAll('orders').find(o => o.id === parseInt(m[1], 10));
+  if (!order) return { applied: false, reason: 'OS não encontrada' };
+  if (payment.status !== 'approved') {
+    const entry = (order.mpPayments || []).find(x => String(x.id) === String(payment.id));
+    if (entry && entry.status !== payment.status)
+      mpSaveOnOrder(order, Object.assign({}, entry, { status: payment.status }));
+    return { applied: false, reason: 'status ' + payment.status, orderId: order.id };
+  }
+  const already = colAll('finance').some(f => String(f.mpPaymentId || '') === String(payment.id));
+  const amountCents = Math.round((payment.transaction_amount || 0) * 100);
+  const isPix = payment.payment_method_id === 'pix' || payment.payment_type_id === 'bank_transfer';
+  const hoje = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(new Date());
+  if (!already && amountCents > 0) {
+    colPut('finance', {
+      kind: 'receita', category: 'Ordem de serviço',
+      description: 'OS #' + order.id + ' - ' + (isPix ? 'Pix Mercado Pago' : 'Cartão Mercado Pago'),
+      amountCents, dueDate: hoje, paidDate: hoje,
+      paymentMethod: isPix ? 'Pix' : 'Cartão de Crédito',
+      clientId: order.clientId, orderId: order.id, saleId: null,
+      mpPaymentId: String(payment.id), notes: 'Baixa automática Mercado Pago'
+    });
+  }
+  const entry = (order.mpPayments || []).find(x => String(x.id) === String(payment.id)) || { id: String(payment.id), kind: isPix ? 'pix' : 'link', amountCents };
+  const updated = mpSaveOnOrder(order, Object.assign({}, entry, { status: 'approved', approvedAt: new Date().toISOString() }));
+  colPut('orders', Object.assign({}, updated, { mpPaidAt: new Date().toISOString() }));
+  if (!already) logEvent('ok', 'os', isPix ? 'Pix caiu! 💰' : 'Pagamento cartão aprovado! 💰',
+    'OS #' + order.id + ' · ' + moneyBR(amountCents) + ' confirmado no Mercado Pago e baixado automaticamente.');
+  return { applied: !already, duplicate: already, orderId: order.id, amountCents };
+}
+async function mpCheckOrder(order) {
+  const pending = (order.mpPayments || []).filter(x => x.kind === 'pix' && x.status !== 'approved');
+  const results = [];
+  for (const entry of pending) {
+    const payment = await mpFetch('/v1/payments/' + encodeURIComponent(entry.id));
+    results.push(mpApplyApprovedPayment(payment));
+  }
+  // Link de cartão: procura pagamentos aprovados da OS pelo external_reference.
+  if ((order.mpPayments || []).some(x => x.kind === 'link' && x.status !== 'approved')) {
+    const search = await mpFetch('/v1/payments/search?external_reference=' + encodeURIComponent('os-' + order.id) + '&status=approved');
+    for (const payment of (search.results || [])) results.push(mpApplyApprovedPayment(payment));
+  }
+  return results;
+}
+async function mpFechamento(dateStr) {
+  const hoje = dateStr || new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(new Date());
+  const sistema = colAll('finance').filter(f => f.mpPaymentId && f.paidDate === hoje);
+  const sistemaTotal = sistema.reduce((s, f) => s + f.amountCents, 0);
+  let mpTotal = null, mpCount = null, mpError = '';
+  if (mpPublic().configured) {
+    try {
+      const begin = hoje + 'T00:00:00.000-03:00', end = hoje + 'T23:59:59.999-03:00';
+      const search = await mpFetch('/v1/payments/search?status=approved&range=date_approved&begin_date=' +
+        encodeURIComponent(begin) + '&end_date=' + encodeURIComponent(end) + '&limit=100');
+      const rows = search.results || [];
+      mpCount = rows.length;
+      mpTotal = rows.reduce((s, p) => s + Math.round((p.transaction_amount || 0) * 100), 0);
+    } catch (e) { mpError = e.message; }
+  }
+  const pendentes = [];
+  for (const o of colAll('orders'))
+    for (const x of (o.mpPayments || []))
+      if (x.status !== 'approved' && String(x.createdAt || '').slice(0, 10) === hoje)
+        pendentes.push({ orderId: o.id, kind: x.kind, amountCents: x.amountCents, status: x.status });
+  return { date: hoje, sistemaCount: sistema.length, sistemaTotalCents: sistemaTotal,
+    mpCount, mpTotalCents: mpTotal, diffCents: mpTotal == null ? null : mpTotal - sistemaTotal,
+    mpError, pendentes,
+    items: sistema.map(f => ({ orderId: f.orderId, description: f.description, amountCents: f.amountCents, method: f.paymentMethod })) };
+}
 
 // ---------- Telegram (grupos de BIOS/boardview) ----------
 // Login oficial do Telegram SÓ por QR Code (MTProto, GramJS embutida).
@@ -2558,7 +2785,7 @@ const server = http.createServer(async (req, res) => {
   try {
     const url = new URL(req.url, 'http://x');
     const p = url.pathname;
-    const portalMatch = p.match(/^\/portal\/([A-Za-z0-9_-]+)(\/decidir|\/avaliar|\/suporte|\/suporte-programa|\/suporte-instalador|\/suporte-cancelar)?$/);
+    const portalMatch = p.match(/^\/portal\/([A-Za-z0-9_-]+)(\/decidir|\/avaliar|\/assinar|\/pix-mp|\/link-mp|\/suporte|\/suporte-programa|\/suporte-instalador|\/suporte-cancelar)?$/);
     if (portalMatch) {
       const order = orderByPortalToken(portalMatch[1]);
       if (!order) return portalNotFound(res);
@@ -2607,6 +2834,48 @@ const server = http.createServer(async (req, res) => {
         return send(res, 200, portalPage(updated, '⭐ Avaliação enviada! Muito obrigado pela confiança.'), 'text/html; charset=utf-8');
       }
 
+      if (req.method === 'POST' && portalMatch[2] === '/assinar') {
+        // Assinatura do cliente pelo link, no celular dele: desenho no quadro
+        // da página do portal, salvo na OS (mesmo campo da assinatura da tela).
+        const raw = await readBody(req);
+        const form = new URLSearchParams(raw);
+        const name = String(form.get('name') || '').trim().slice(0, 120);
+        const signature = String(form.get('signature') || '');
+        if (!name)
+          return send(res, 400, portalPage(order, 'Informe seu nome para assinar.'), 'text/html; charset=utf-8');
+        if (!/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(signature) || signature.length > 900000)
+          return send(res, 400, portalPage(order, 'Desenhe sua assinatura no quadro e toque em Assinar.'), 'text/html; charset=utf-8');
+        const updated = Object.assign({}, order, {
+          signature, signatureName: name, signedAt: new Date().toISOString(), signedVia: 'portal'
+        });
+        colPut('orders', updated);
+        logEvent('ok', 'os', 'Assinatura do cliente pelo portal',
+          'OS #' + order.id + (order.equipment ? ' · ' + order.equipment : '') + ' — cliente assinou pelo link no celular dele.', name);
+        return send(res, 200, portalPage(updated, '✍️ Assinatura registrada! Obrigado.'), 'text/html; charset=utf-8');
+      }
+      if (req.method === 'POST' && (portalMatch[2] === '/pix-mp' || portalMatch[2] === '/link-mp')) {
+        if (!mpPublic().configured)
+          return send(res, 200, portalPage(order, 'Pagamento automático ainda não configurado pela loja. Use o Pix acima ou fale no WhatsApp.'), 'text/html; charset=utf-8');
+        const proto = String(req.headers['x-forwarded-proto'] || 'http').split(',')[0].trim();
+        const host = String(req.headers.host || '').replace(/[^A-Za-z0-9.:-]/g, '');
+        const notificationUrl = host ? proto + '://' + host + '/api/mp/webhook' : '';
+        try {
+          // Reaproveita cobrança pendente do mesmo valor para não gerar várias.
+          const { falta } = mpOrderAmount(order, 0);
+          const kind = portalMatch[2] === '/pix-mp' ? 'pix' : 'link';
+          const existing = (order.mpPayments || []).find(x => x.kind === kind && x.status !== 'approved' && x.amountCents === falta && falta > 0);
+          if (!existing) {
+            if (kind === 'pix') await mpCreatePix(order, 0, notificationUrl);
+            else await mpCreateLink(order, 0, notificationUrl);
+          }
+          const fresh = colAll('orders').find(o => o.id === order.id) || order;
+          return send(res, 200, portalPage(fresh, kind === 'pix'
+            ? '◆ Pix gerado! Escaneie o QR Code do Mercado Pago abaixo — a baixa é automática quando cair.'
+            : '💳 Link de pagamento criado! Toque no botão abaixo para pagar no cartão em até 12x.'), 'text/html; charset=utf-8');
+        } catch (e) {
+          return send(res, 200, portalPage(order, 'Não consegui gerar agora: ' + e.message), 'text/html; charset=utf-8');
+        }
+      }
       if (req.method === 'GET' && (portalMatch[2] === '/suporte-programa' || portalMatch[2] === '/suporte-instalador')) {
         // Programa Landim Suporte do cliente. O portátil baixado pelo portal
         // leva no fim do arquivo o endereço desta OS (overlay), para o
@@ -2737,8 +3006,26 @@ const server = http.createServer(async (req, res) => {
       const aprovacoes = colAll('orders').filter(x => x.status === 'aguardando_aprovacao' || x.status === 'orcamento_recusado').length;
       const visitasHoje = colAll('visits').filter(x => x.status === 'agendada' && x.date === hoje).length;
       const suporte = colAll('orders').filter(x => supportWaiting(x)).length;
-      return send(res, 200, { total: estoqueBaixo + osAtrasadas + vencidos + lembretes + aprovacoes + visitasHoje + suporte,
-        estoqueBaixo, osAtrasadas, vencidos, lembretes, aprovacoes, visitasHoje, suporte });
+      const stAlert = kvGet('settings') || {};
+      const paradaDias = Math.max(1, Math.min(90, parseInt(stAlert.staleOrderDays, 10) || 7));
+      const limiteParada = (() => { const [y, m, d] = hoje.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d - paradaDias)).toISOString().slice(0, 10); })();
+      const osParadas = colAll('orders').filter(x => ['aberta','aguardando_aprovacao','em_reparo','aguardando_peca','pronta'].includes(x.status) && x.openedDate && x.openedDate <= limiteParada).length;
+      const emprestimosVencidos = colAll('loans').filter(x => x.status !== 'devolvido' && x.dueDate && x.dueDate < hoje).length;
+      return send(res, 200, { total: estoqueBaixo + osAtrasadas + vencidos + lembretes + aprovacoes + visitasHoje + suporte + osParadas + emprestimosVencidos,
+        estoqueBaixo, osAtrasadas, vencidos, lembretes, aprovacoes, visitasHoje, suporte, osParadas, emprestimosVencidos, mpHoje: colAll('finance').filter(x => x.mpPaymentId && x.paidDate === hoje).length });
+    }
+    if (p === '/api/mp/webhook' && (req.method === 'POST' || req.method === 'GET')) {
+      // Webhook do Mercado Pago: nunca confia no corpo — busca o pagamento
+      // na API com o token e só baixa se estiver aprovado lá.
+      try {
+        const type = String(body.type || url.searchParams.get('type') || url.searchParams.get('topic') || '');
+        const paymentId = String((body.data && body.data.id) || url.searchParams.get('data.id') || url.searchParams.get('id') || '');
+        if (mpPublic().configured && paymentId && (!type || type === 'payment')) {
+          const payment = await mpFetch('/v1/payments/' + encodeURIComponent(paymentId));
+          mpApplyApprovedPayment(payment);
+        }
+      } catch (e) { /* responde 200 mesmo assim para o MP não ficar reenviando */ }
+      return send(res, 200, { ok: true });
     }
     if (p === '/api/setup' && req.method === 'POST') {
       if (kvGet('adminHash')) return send(res, 409, { error: 'Senha já criada. Faça login.' });
@@ -2922,7 +3209,7 @@ const server = http.createServer(async (req, res) => {
           + '&longitude=' + encodeURIComponent(lon)
           + '&current=temperature_2m,weather_code,is_day,wind_speed_10m,relative_humidity_2m'
           + '&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=1',
-          { signal: ctrl.signal, headers: { 'User-Agent': 'Pio-Bancada/2.1 (clima)' } });
+          { signal: ctrl.signal, headers: { 'User-Agent': 'Pio-Bancada/3.0 (clima)' } });
         clearTimeout(timer);
         if (!r.ok) throw new Error('HTTP ' + r.status);
         const j = await r.json();
@@ -2982,7 +3269,7 @@ const server = http.createServer(async (req, res) => {
         try {
           const ctrl = new AbortController();
           const timer = setTimeout(() => ctrl.abort(), 9000);
-          const r = await fetch(feedUrl, { signal: ctrl.signal, headers: { 'User-Agent': 'Pio-Bancada/2.1 (leitor RSS)' } });
+          const r = await fetch(feedUrl, { signal: ctrl.signal, headers: { 'User-Agent': 'Pio-Bancada/3.0 (leitor RSS)' } });
           clearTimeout(timer);
           if (!r.ok) return;
           const xml = await r.text();
@@ -3027,7 +3314,7 @@ const server = http.createServer(async (req, res) => {
       return res.end(buf);
     }
     if (p === '/api/all') {
-      const out = { settings: ensureWarrantyTerms(), lastBackup: kvGet('lastBackup'), ia: iaPublic(), sync: syncPublic(), telegram: telegramPublic(), cloudSync: cloudSyncPublic(), email: emailPublic(), demo: demoCounts(), currentUser, users: adminOnly() ? usersAll().map(publicUser) : [] };
+      const out = { settings: ensureWarrantyTerms(), lastBackup: kvGet('lastBackup'), ia: iaPublic(), mp: mpPublic(), sync: syncPublic(), telegram: telegramPublic(), cloudSync: cloudSyncPublic(), email: emailPublic(), demo: demoCounts(), currentUser, users: adminOnly() ? usersAll().map(publicUser) : [] };
       for (const c of COLLECTIONS) out[c] = c === 'orders' ? colAll(c).map(o => stripSupportSecrets(o)) : (c === 'bios' || c === 'boardviews') ? colAll(c).map(publicModelRecord) : colAll(c);
       return send(res, 200, out);
     }
@@ -3067,7 +3354,7 @@ const server = http.createServer(async (req, res) => {
         auto: !!body.auto, autoVersion: 2,
         intervalMin: Math.min(1440, Math.max(1, parseInt(body.intervalMin, 10) || cur.intervalMin))
       });
-      try { next.url = normalizeCloudSyncUrl(next.url); } catch (e) { return send(res, 400, { error: 'Endereço da nuvem inválido (ex.: http://localhost).' }); }
+      try { next.url = normalizeCloudSyncUrl(next.url); } catch (e) { return send(res, 400, { error: 'Endereço da nuvem inválido (ex.: http://SEU-SERVIDOR).' }); }
       if (body.clearToken) next.token = '';
       else if (typeof body.token === 'string' && body.token.trim()) next.token = body.token.trim().slice(0, 300);
       kvSet('cloudSyncConfig', next);
@@ -3122,6 +3409,63 @@ const server = http.createServer(async (req, res) => {
       try {
         const result = await callGemini(IA_PROMPTS[task], (context ? 'Contexto: ' + context + '\n\nTexto:\n' : '') + text,
           task === 'relatorio' ? { maxTokens: 8192, temperature: 0.2 } : { maxTokens: 4096 });
+        return send(res, 200, { ok: true, result });
+      } catch (e) { return send(res, e.status || 502, { error: e.message }); }
+    }
+    if (p === '/api/mp/config' && req.method === 'POST') { if (!adminOnly()) return denyAdmin();
+      const cur = mpConfig();
+      const next = { accessToken: cur.accessToken || '' };
+      if (body.clearToken) next.accessToken = '';
+      else if (typeof body.accessToken === 'string' && body.accessToken.trim()) next.accessToken = body.accessToken.trim().slice(0, 300);
+      kvSet('mpConfig', next);
+      logEvent('info', 'sistema', 'Mercado Pago configurado',
+        body.clearToken ? 'Access Token removido; Pix volta a ser manual.' : 'Access Token salvo dentro do sistema (valor não registrado).', currentUser);
+      return send(res, 200, { ok: true, mp: mpPublic() });
+    }
+    if (p === '/api/mp/test' && req.method === 'POST') { if (!adminOnly()) return denyAdmin();
+      try {
+        const me = await mpFetch('/users/me');
+        return send(res, 200, { ok: true, nickname: me.nickname || '', email: me.email || '', site: me.site_id || '' });
+      } catch (e) { return send(res, e.status || 502, { error: e.message }); }
+    }
+    if ((p === '/api/mp/pix' || p === '/api/mp/link' || p === '/api/mp/check') && req.method === 'POST') {
+      if (!hasPermission(currentUser, 'ordens')) return send(res, 403, { error: 'Sem permissão para ordens de serviço.' });
+      const order = colAll('orders').find(x => x.id === parseInt(body.orderId, 10));
+      if (!order) return send(res, 404, { error: 'OS não encontrada.' });
+      const proto = String(req.headers['x-forwarded-proto'] || 'http').split(',')[0].trim();
+      const host = String(req.headers.host || '').replace(/[^A-Za-z0-9.:-]/g, '');
+      const notificationUrl = host && !/^(127\.|localhost)/.test(host) ? proto + '://' + host + '/api/mp/webhook' : '';
+      try {
+        if (p === '/api/mp/pix') return send(res, 200, { ok: true, payment: await mpCreatePix(order, body.amountCents, notificationUrl) });
+        if (p === '/api/mp/link') return send(res, 200, { ok: true, payment: await mpCreateLink(order, body.amountCents, notificationUrl) });
+        const results = await mpCheckOrder(order);
+        const fresh = colAll('orders').find(x => x.id === order.id);
+        return send(res, 200, { ok: true, results, approved: results.some(r => r.applied || r.duplicate),
+          faltaCents: mpOrderAmount(fresh, 0).falta });
+      } catch (e) { return send(res, e.status || 502, { error: e.message }); }
+    }
+    if (p === '/api/mp/fechamento' && req.method === 'GET') {
+      if (!hasPermission(currentUser, 'financeiro') && !adminOnly()) return send(res, 403, { error: 'Sem permissão para o financeiro.' });
+      try { return send(res, 200, { ok: true, fechamento: await mpFechamento(url.searchParams.get('date') || '') }); }
+      catch (e) { return send(res, e.status || 502, { error: e.message }); }
+    }
+    if (p === '/api/ia/placa' && req.method === 'POST') {
+      // IA lê foto da placa e sugere defeito (Gemini já configurado).
+      // A foto não é guardada no servidor: só vai para a análise e volta o texto.
+      const image = String(body.image || '');
+      const mImg = image.match(/^data:image\/(jpeg|png|webp);base64,([A-Za-z0-9+/=]+)$/);
+      if (!mImg) return send(res, 400, { error: 'Envie uma foto da placa (JPG, PNG ou WebP).' });
+      if (image.length > 6000000) return send(res, 400, { error: 'Foto muito grande. Tire outra foto ou reduza o tamanho.' });
+      const context = String(body.context || '').trim().slice(0, 300);
+      const prompt = 'Você é um técnico de eletrônica de bancada experiente em placas de notebook e PC. Analise a foto da placa enviada e responda em português brasileiro, de forma prática e honesta, exatamente nestas seções: ## O que vejo na foto (componentes/áreas visíveis e estado geral); ## Sinais de defeito (oxidação, componente queimado/estufado, trilha rompida, solda fria, líquido, faltando peça — só o que dá para ver); ## Defeitos prováveis (do mais para o menos provável, com o porquê); ## Testes sugeridos na bancada (medições e conferências seguras, na ordem); ## Cuidado (o que NÃO fazer). Se a foto estiver borrada, escura ou não der para concluir, diga isso claramente. Nunca afirme certeza: é uma sugestão para o técnico conferir com medição. Não invente modelo nem valores de componente que não dá para ler na foto.';
+      try {
+        const result = await callGemini(prompt,
+          (context ? 'Contexto da OS: ' + context + '\n\n' : '') + 'Analise a foto da placa anexada.',
+          { contents: [{ role: 'user', parts: [
+              { text: (context ? 'Contexto da OS: ' + context + '\n\n' : '') + 'Analise a foto da placa anexada.' },
+              { inlineData: { mimeType: 'image/' + mImg[1], data: mImg[2] } }
+            ] }], maxTokens: 4096, temperature: 0.3 });
+        logEvent('info', 'sistema', 'IA analisou foto de placa', 'Foto de placa analisada pela IA (foto não guardada no servidor).', currentUser);
         return send(res, 200, { ok: true, result });
       } catch (e) { return send(res, e.status || 502, { error: e.message }); }
     }
@@ -3378,7 +3722,7 @@ const server = http.createServer(async (req, res) => {
     if (m && COLLECTIONS.includes(m[1])) {
       const COL_PERM = { clients: 'clientes', services: 'servicos', products: 'estoque', orders: 'ordens',
         sales: 'vendas', finance: 'financeiro', stock_moves: 'estoque', visits: 'agenda',
-        reminders: 'lembretes', bios: 'bios', boardviews: 'boardviews' };
+        reminders: 'lembretes', bios: 'bios', boardviews: 'boardviews', loans: 'emprestimos', used_items: 'feira' };
       if (!hasPermission(currentUser, COL_PERM[m[1]] || 'painel'))
         return send(res, 403, { error: 'Seu usuário não tem permissão para alterar esta área. Peça ao administrador em Configurações → Usuários.' });
       if (req.method === 'POST' && !m[2]) {

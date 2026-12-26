@@ -1,6 +1,6 @@
 {
   "name": "pio-bancada",
-  "version": "2.1.0",
+  "version": "3.0.0",
   "description": "Pio-Bancada — sistema completo de ordens de serviço para assistência técnica de informática. Criado por Rivaldo Landim (Landim Informática).",
   "main": "server.js",
   "license": "MIT",

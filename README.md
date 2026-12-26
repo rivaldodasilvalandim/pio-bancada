@@ -2,7 +2,7 @@
 
 **Pio-Bancada** é o sistema completo e gratuito para **assistência técnica de informática**, criado por **Rivaldo Landim** (Landim Informática).
 
-**Versão atual: Pio-Bancada v2.1**
+**Versão atual: Pio-Bancada v3.0**
 Funciona no celular e no computador, na nuvem ou 100% local, em português.
 
 ![Logo](public/logo.png)
@@ -11,8 +11,8 @@ Funciona no celular e no computador, na nuvem ou 100% local, em português.
 
 ### 🪟 Windows (jeito mais fácil — pessoa comum, sem programação)
 
-1. Clique em **[⬇️ Baixar o Pio-Bancada v2.1 para Windows](https://github.com/rivaldodasilvalandim/pio-bancada/releases/latest)** (vai abrir a página da versão mais nova).
-2. Nessa página, em **Assets**, clique em **`Pio-Bancada-v2.1-Windows.zip`** para baixar.
+1. Clique em **[⬇️ Baixar o Pio-Bancada v3.0 para Windows](https://github.com/rivaldodasilvalandim/pio-bancada/releases/latest)** (vai abrir a página da versão mais nova).
+2. Nessa página, em **Assets**, clique em **`Pio-Bancada-v3.0-Windows.zip`** para baixar.
 3. Abra o arquivo baixado e clique em **Extrair tudo** (ou clique com o botão direito → **Extrair tudo...**).
 4. Abra o **`Pio-Bancada-Instalador.exe`** e siga o instalador: **Avançar → Instalar → Concluir**. Não precisa de senha de administrador.
 5. Abra o **Pio-Bancada** pelo ícone novo na área de trabalho (escudo azul com **L**).
@@ -83,6 +83,15 @@ Prints reais do Pio-Bancada com a **base de demonstração** (dados fictícios):
 - ⚙️ **Configurações por abas**: Emitente, Empresa, Temas, Usuários e permissões, E-mail (SMTP), WhatsApp, IA, Backup, Sincronização e Telegram
 - 🔄 **Sincronização automática vice-versa PC ↔ nuvem**: fez qualquer coisa no programa local, sobe para a nuvem em segundos; mudou na nuvem, desce para o PC (ao abrir, logo após salvar e de tempos em tempos, com fila e nova tentativa automática se estiver sem internet, indicador de pendente/sincronizado e botão **🔄 Sincronizar agora** bem visível no painel). Criar nos dois lados ao mesmo tempo não apaga nada (identidade única por registro), exclusões propagam, arquivos de BIOS/boardview e fotos de modelo vão progressivamente sem travar a troca. Integração com MAP-OS também incluída
 - 🛡️ **Ícone escudo azul com L e circuito** no aplicativo, no programa do Windows (atalhos, instalador e desinstalador) e no navegador
+- 📷 **IA lê foto da placa** e sugere defeitos prováveis e testes de bancada (com aviso para conferir com medição)
+- ✅ **Teste de bancada guiado** por tipo de equipamento (notebook, PC, celular, impressora), salvo na OS
+- 🧮 **Calculadora de orçamento com margem** (peças + mão de obra + margem % = preço, aplica na OS)
+- 🔁 **Peças emprestadas/teste**: quem pegou, quando, devolver até, cobrança no WhatsApp
+- 🏆 **Ranking de defeitos mais comuns** nos Relatórios, a partir das OS
+- ✍️ **Assinatura do cliente pelo link**, desenhando no celular dele, registrada na OS
+- 🏷️ **Feira de usados**: catálogo com foto e preço, compartilhar anúncio no WhatsApp
+- ⏳ **Alerta de OS parada** há muitos dias no painel e no sino (dias configurável)
+- ◆ **Mercado Pago integrado**: Pix automático com QR Code e **baixa automática da OS** ao confirmar (webhook/consulta), **link de pagamento no cartão em até 12x**, aviso quando o Pix cai e **fechamento do dia** conferindo sistema × Mercado Pago. O Access Token é colado dentro do sistema (Configurações → Pagamentos) e fica só no servidor — sem token, o Pix manual continua
 - 💾 **Backup automático** toda noite às 23h, com histórico e restauração
 
 ## 🧪 Base de demonstração
