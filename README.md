@@ -39,6 +39,25 @@ Apaga **só** os dados de exemplo. Suas configurações, senha e dados reais fic
 
 Quer rodar na sua nuvem ou mexer no código? Veja **🚀 Como instalar** mais abaixo (Node.js 22+).
 
+## 📸 Telas do sistema
+
+Prints reais do Pio-Bancada com a **base de demonstração** (dados fictícios):
+
+### Painel — modo claro
+![Painel do Pio-Bancada em modo claro](docs/screenshots/painel-claro.png)
+
+### Painel — modo escuro preto
+![Painel do Pio-Bancada em modo escuro preto](docs/screenshots/painel-escuro.png)
+
+### Ordens de serviço
+![Tela de ordens de serviço](docs/screenshots/ordens-de-servico.png)
+
+### Financeiro
+![Tela do financeiro](docs/screenshots/financeiro.png)
+
+### No celular
+<img src="docs/screenshots/celular-painel.png" alt="Painel do Pio-Bancada no celular" width="320">
+
 ## ✨ O que ele faz
 
 - 🧾 **Ordens de serviço** completas: defeito, diagnóstico, solução, serviços e peças, status, prioridade, fotos antes/depois, assinatura do cliente na tela
