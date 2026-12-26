@@ -1,0 +1,103 @@
+{
+ "app": "landim-informatica",
+ "version": 1,
+ "demo": true,
+ "settings": {
+  "companyName": "Minha Informática (demonstração)",
+  "whatsapp": "(11) 90000-0000",
+  "email": "contato@exemplo.com",
+  "address": "Rua Exemplo, 100 - São Paulo/SP",
+  "pixKey": "contato@exemplo.com",
+  "warrantyDays": 90,
+  "themePreset": "azul"
+ },
+ "clients": [
+  {
+   "id": 910001,
+   "demo": true,
+   "name": "Maria Silva (demonstração)",
+   "phone": "(11) 90000-0001",
+   "email": "maria@exemplo.com",
+   "document": "",
+   "address": "Rua Exemplo, 100",
+   "notes": "[DEMONSTRAÇÃO]"
+  }
+ ],
+ "services": [
+  {
+   "id": 910011,
+   "demo": true,
+   "name": "Formatação com backup (demonstração)",
+   "description": "",
+   "priceCents": 18000,
+   "active": 1
+  }
+ ],
+ "products": [
+  {
+   "id": 910021,
+   "demo": true,
+   "name": "SSD 480GB (demonstração)",
+   "category": "Armazenamento",
+   "sku": "DEMO-SSD480",
+   "costCents": 22000,
+   "priceCents": 34900,
+   "stock": 6,
+   "minStock": 2,
+   "active": 1
+  }
+ ],
+ "orders": [
+  {
+   "id": 910031,
+   "demo": true,
+   "clientId": 910001,
+   "equipment": "Notebook",
+   "brandModel": "ExemploBook 14",
+   "serial": "",
+   "accessories": "Fonte",
+   "problem": "Lento (demonstração)",
+   "diagnosis": "",
+   "solution": "",
+   "status": "em_reparo",
+   "priority": "normal",
+   "openedDate": "2026-01-01",
+   "dueDate": "2026-01-05",
+   "deliveredDate": "",
+   "discountCents": 0,
+   "notes": "[DEMONSTRAÇÃO]",
+   "items": [
+    {
+     "kind": "servico",
+     "refId": 910011,
+     "name": "Formatação com backup (demonstração)",
+     "qty": 1,
+     "unitCents": 18000
+    }
+   ]
+  }
+ ],
+ "sales": [],
+ "finance": [
+  {
+   "id": 910051,
+   "demo": true,
+   "kind": "receita",
+   "description": "OS demonstração",
+   "category": "Ordem de serviço",
+   "amountCents": 18000,
+   "dueDate": "2026-01-05",
+   "paidDate": "",
+   "paymentMethod": "",
+   "clientId": 910001,
+   "orderId": 910031,
+   "saleId": null,
+   "notes": "[DEMONSTRAÇÃO]"
+  }
+ ],
+ "stock_moves": [],
+ "visits": [],
+ "reminders": [],
+ "bios": [],
+ "boardviews": []
+}
