@@ -55,6 +55,12 @@ Prints reais do Pio-Bancada com a **base de demonstração** (dados fictícios):
 ### Financeiro
 ![Tela do financeiro](docs/screenshots/financeiro.png)
 
+### Banco de BIOS
+![Banco de BIOS do Pio-Bancada](docs/screenshots/banco-de-bios.png)
+
+### Boardviews
+![Banco de Boardviews do Pio-Bancada](docs/screenshots/boardviews.png)
+
 ### No celular
 <img src="docs/screenshots/celular-painel.png" alt="Painel do Pio-Bancada no celular" width="320">
 
